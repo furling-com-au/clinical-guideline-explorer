@@ -1,0 +1,250 @@
+'use client';
+
+import React, { useState, useCallback } from 'react';
+
+export interface CalculatorField {
+  name: string;
+  label: string;
+  type: 'number' | 'select';
+  options?: { value: number; label: string }[];
+  min?: number;
+  max?: number;
+  required?: boolean;
+}
+
+export interface CalculatorResult {
+  value: number;
+  interpretation?: string;
+  category?: string;
+  recommendations?: string[];
+}
+
+export interface CalculatorProps {
+  title: string;
+  fields: CalculatorField[];
+  onCalculate: (values: Record<string, number>) => CalculatorResult;
+  className?: string;
+}
+
+interface ValidationError {
+  field: string;
+  message: string;
+}
+
+export const Calculator = ({
+  title,
+  fields,
+  onCalculate,
+  className = ''
+}: CalculatorProps): React.ReactElement => {
+  const [values, setValues] = useState<Record<string, number>>({});
+  const [result, setResult] = useState<CalculatorResult | null>(null);
+  const [errors, setErrors] = useState<ValidationError[]>([]);
+
+  const validateField = useCallback((
+    field: CalculatorField,
+    value: number | undefined
+  ): string | null => {
+    if (field.required && (value === undefined || isNaN(value as number))) {
+      return `${field.label} is required`;
+    }
+    
+    if (value !== undefined && !isNaN(value)) {
+      if (field.min !== undefined && value < field.min) {
+        return `${field.label} must be at least ${field.min}`;
+      }
+      if (field.max !== undefined && value > field.max) {
+        return `${field.label} must be at most ${field.max}`;
+      }
+    }
+    
+    return null;
+  }, []);
+
+  const handleInputChange = useCallback(
+    (fieldName: string, value: number | string): void => {
+      const numValue = typeof value === 'string' ? parseFloat(value) : value;
+      setValues(prev => ({
+        ...prev,
+        [fieldName]: numValue
+      }));
+      const field = fields.find(f => f.name === fieldName);
+      if (!field) return;
+      
+      const error = validateField(field, numValue);
+      if (error) {
+        setErrors(prev => [...prev, { field: fieldName, message: error }]);
+      } else {
+        setErrors(prev => prev.filter(e => e.field !== fieldName));
+      }
+    }, [fields, validateField]
+  );
+
+  const validateAllFields = useCallback((): ValidationError[] => {
+    const newErrors: ValidationError[] = [];
+    
+    fields.forEach(field => {
+      const error = validateField(field, values[field.name]);
+      if (error) {
+        newErrors.push({ field: field.name, message: error });
+      }
+    });
+    
+    return newErrors;
+  }, [fields, values, validateField]);
+
+  const handleSelectChange = useCallback((
+    fieldName: string,
+    value: string
+  ): void => {
+    const numValue = parseFloat(value);
+    if (isNaN(numValue)) return;
+    setValues(prev => ({
+      ...prev,
+      [fieldName]: numValue
+    }));
+
+    // Clear errors for this field
+    setErrors(prev => prev.filter(error => error.field !== fieldName));
+  }, []);
+
+  const handleCalculate = useCallback(() => {
+    const validationErrors = validateAllFields();
+    
+    if (validationErrors.length > 0) {
+      setErrors(validationErrors);
+      setResult(null);
+      return;
+    }
+
+    try {
+      const calculationResult = onCalculate(values);
+      setResult(calculationResult);
+      setErrors([]);
+    } catch {
+      setErrors([{ field: 'calculation', message: 'Error performing calculation' }]);
+      setResult(null);
+    }
+  }, [values, validateAllFields, onCalculate]);
+
+  const getFieldError = useCallback((
+    fieldName: string
+  ): string | undefined => {
+    return errors.find(error => error.field === fieldName)?.message;
+  }, [errors]);
+
+  const hasRequiredFields = fields.some(field => field.required);
+  const canCalculate = hasRequiredFields 
+    ? fields.filter(field => field.required).every(field => !isNaN(values[field.name]))
+    : Object.keys(values).some(key => !isNaN(values[key]));
+
+  return (
+    <div className={`bg-white border border-gray-200 rounded-lg p-6 shadow-sm ${className}`}>
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
+      
+      <div className="space-y-4">
+        {fields.map((field) => {
+          const fieldError = getFieldError(field.name);
+          
+          return (
+            <div key={field.name} className="space-y-1">
+              <label 
+                htmlFor={field.name}
+                className="block text-sm font-medium text-gray-700"
+              >
+                {field.label}
+                {field.required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+              
+              {field.type === 'number' ? (
+                <input
+                  id={field.name}
+                  type="number"
+                  min={field.min}
+                  max={field.max}
+                  value={isNaN(values[field.name]) ? '' : values[field.name]}
+                  onChange={(e) => handleInputChange(field.name, e.target.value)}
+                  className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    fieldError ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                  placeholder={`Enter ${field.label.toLowerCase()}`}
+                />
+              ) : (
+                <select
+                  id={field.name}
+                  value={isNaN(values[field.name]) ? '' : values[field.name]}
+                  onChange={(e) => handleSelectChange(field.name, e.target.value)}
+                  className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    fieldError ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                >
+                  <option value="">Select {field.label.toLowerCase()}</option>
+                  {field.options?.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+              
+              {fieldError && (
+                <p className="text-sm text-red-600">{fieldError}</p>
+              )}
+            </div>
+          );
+        })}
+        
+        <button
+          onClick={handleCalculate}
+          disabled={!canCalculate}
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+        >
+          Calculate
+        </button>
+        
+        {errors.find(error => error.field === 'calculation') && (
+          <div className="bg-red-50 border border-red-200 rounded-md p-3">
+            <p className="text-sm text-red-600">
+              {errors.find(error => error.field === 'calculation')?.message}
+            </p>
+          </div>
+        )}
+        
+        {result && (
+          <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mt-4">
+            <h4 className="font-semibold text-blue-900 mb-2">Result</h4>
+            <p className="text-lg font-bold text-blue-800 mb-2">
+              Score: {result.value}
+            </p>
+            
+            {result.category && (
+              <p className="text-sm text-blue-700 mb-2">
+                <span className="font-medium">Category:</span> {result.category}
+              </p>
+            )}
+            
+            {result.interpretation && (
+              <p className="text-sm text-blue-700 mb-2">
+                <span className="font-medium">Interpretation:</span> {result.interpretation}
+              </p>
+            )}
+            
+            {result.recommendations && result.recommendations.length > 0 && (
+              <div className="mt-3">
+                <p className="text-sm font-medium text-blue-700 mb-1">Recommendations:</p>
+                <ul className="text-sm text-blue-600 space-y-1">
+                  {result.recommendations.map((rec, index) => (
+                    <li key={index} className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <span>{rec}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
