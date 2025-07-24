@@ -1,36 +1,150 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clinical Guideline Explorer
+
+An interactive web application that transforms static SA Health Patient Practice Guidelines (PPGs) into dynamic, mobile-optimized experiences for healthcare professionals.
+
+## Features
+
+- 🏥 Interactive clinical guidelines with calculators and decision trees
+- 📱 Mobile-first responsive design
+- 🔍 Search and filtering capabilities
+- 📊 Visual flowcharts using Mermaid.js
+- ⚡ Optimized for performance with Next.js 15
+- 📈 Built-in analytics and performance monitoring
+
+## Tech Stack
+
+- **Framework**: Next.js 15.4.2 with App Router
+- **Language**: TypeScript 5
+- **Styling**: Tailwind CSS 4.1.11
+- **Content**: MDX with React components
+- **Icons**: Heroicons
+- **Diagrams**: Mermaid.js
+- **Deployment**: Vercel
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ 
+- npm or yarn
+
+### Installation
 
 ```bash
+# Clone the repository
+git clone <repository-url>
+cd clinical-guideline-explorer
+
+# Install dependencies
+npm install
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev          # Start development server with Turbopack
+npm run build        # Build production application
+npm run start        # Start production server
+npm run lint         # Run ESLint checks
+npm run test         # Run Jest test suite
+npm run test:watch   # Run tests in watch mode
+```
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/                    # Next.js App Router pages
+├── components/
+│   ├── interactive/        # Calculators, decision trees, checklists
+│   ├── layout/            # Navigation, table of contents
+│   └── ui/                # Reusable UI components
+├── content/
+│   └── guidelines/        # MDX guideline files
+├── lib/                   # Utilities and helpers
+└── types/                 # TypeScript type definitions
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Content Management
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Guidelines are written in MDX format with frontmatter:
 
-## Deploy on Vercel
+```yaml
+---
+title: "Guideline Title"
+summary: "Brief description"
+tags: ["Emergency", "Pediatrics"]
+lastUpdated: "2024-01-01"
+version: "1.0"
+category: "Emergency"
+---
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Vercel Deployment
+
+This application is optimized for Vercel deployment:
+
+1. **Connect Repository**: Link your GitHub repository to Vercel
+2. **Configure Domain**: Set up `ppg.justinwong.io` subdomain
+3. **Environment Variables**: Vercel automatically provides analytics variables
+4. **Deploy**: Automatic deployments on push to main branch
+
+### Manual Deployment
+
+```bash
+# Build the application
+npm run build
+
+# Deploy to Vercel
+npx vercel --prod
+```
+
+### Performance Features
+
+- Static Site Generation (SSG) for optimal loading
+- Image optimization with WebP/AVIF formats
+- Bundle optimization with tree shaking
+- Vercel Analytics and Speed Insights integration
+- CDN distribution for global performance
+
+## Development
+
+### Adding New Guidelines
+
+1. Create a new MDX file in `src/content/guidelines/`
+2. Add appropriate frontmatter metadata
+3. Use interactive components for calculators and decision trees
+4. Test on mobile devices for responsive design
+
+### Testing
+
+```bash
+# Run all tests
+npm run test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run specific test file
+npm run test -- Calculator.test.tsx
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Ensure all tests pass
+6. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.
