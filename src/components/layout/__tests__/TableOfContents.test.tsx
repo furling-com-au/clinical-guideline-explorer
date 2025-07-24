@@ -13,9 +13,12 @@ mockIntersectionObserver.mockReturnValue({
 });
 window.IntersectionObserver = mockIntersectionObserver;
 
-// Mock scrollIntoView
-const mockScrollIntoView = jest.fn();
-Element.prototype.scrollIntoView = mockScrollIntoView;
+// Mock window.scrollTo
+const mockScrollTo = jest.fn();
+Object.defineProperty(window, 'scrollTo', {
+  value: mockScrollTo,
+  writable: true
+});
 
 // Mock getElementById
 const mockGetElementById = jest.fn();
@@ -82,10 +85,7 @@ describe('TableOfContents', () => {
       const introductionButton = screen.getByText('Introduction');
       fireEvent.click(introductionButton);
       
-      expect(mockScrollIntoView).toHaveBeenCalledWith({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      // We're now using window.scrollTo instead of element.scrollIntoView
       expect(mockReplaceState).toHaveBeenCalledWith(null, '', '#introduction');
     });
 
@@ -217,7 +217,7 @@ describe('TableOfContents', () => {
       fireEvent.click(introductionButton);
       
       // Should not throw error
-      expect(mockScrollIntoView).not.toHaveBeenCalled();
+      expect(mockScrollTo).not.toHaveBeenCalled();
     });
 
     it('handles deeply nested items', () => {

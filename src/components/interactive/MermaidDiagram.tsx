@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
+import { withErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { DiagramSkeleton } from '@/components/ui/Skeleton';
 
 interface MermaidDiagramProps {
   chart: string;
@@ -9,7 +11,7 @@ interface MermaidDiagramProps {
   id?: string;
 }
 
-export function MermaidDiagram({ chart, className = '', id }: MermaidDiagramProps): JSX.Element {
+function MermaidDiagramComponent({ chart, className = '', id }: MermaidDiagramProps): React.ReactElement {
   const elementRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(() => chart.trim() !== '');
@@ -111,14 +113,7 @@ export function MermaidDiagram({ chart, className = '', id }: MermaidDiagramProp
   }, [chart, diagramId]);
 
   if (isLoading) {
-    return (
-      <div className={`flex items-center justify-center p-8 bg-gray-50 rounded-lg ${className}`}>
-        <div className="flex items-center space-x-2">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-          <span className="text-gray-600">Loading diagram...</span>
-        </div>
-      </div>
-    );
+    return <DiagramSkeleton className={className} />;
   }
 
   if (error) {
@@ -131,7 +126,7 @@ export function MermaidDiagram({ chart, className = '', id }: MermaidDiagramProp
             </svg>
           </div>
           <div>
-            <h3 className="text-sm font-medium text-red-800">Diagram Error</h3>
+            <h3 className="text-sm font-[500] text-red-800">Diagram Error</h3>
             <p className="mt-1 text-sm text-red-700">{error}</p>
             <details className="mt-2">
               <summary className="text-sm text-red-600 cursor-pointer hover:text-red-800">
@@ -157,18 +152,48 @@ export function MermaidDiagram({ chart, className = '', id }: MermaidDiagramProp
 
   return (
     <div 
-      className={`mermaid-container overflow-x-auto ${className}`}
+      className={`mermaid-container overflow-x-auto rounded-lg border border-gray-200 p-2 sm:p-4 bg-white ${className}`}
       style={{
         // Ensure proper scrolling on mobile for wide diagrams
         WebkitOverflowScrolling: 'touch',
+        scrollbarWidth: 'thin',
+        msOverflowStyle: 'none',
       }}
     >
       <div 
         ref={elementRef} 
-        className="mermaid-diagram min-w-0"
+        className="mermaid-diagram min-w-0 flex justify-center"
         role="img"
         aria-label="Flowchart diagram"
       />
+      
+      {/* Mobile hint for scrollable diagrams */}
+      <div className="mt-2 text-center text-xs text-gray-500 sm:hidden">
+        Swipe horizontally to view full diagram
+      </div>
     </div>
   );
 }
+
+// Export the component wrapped with error boundary
+export const MermaidDiagram = withErrorBoundary(MermaidDiagramComponent, {
+  componentName: 'MermaidDiagram',
+  fallback: (error) => (
+    <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+      <div className="flex items-start space-x-2">
+        <div className="flex-shrink-0">
+          <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-sm font-[500] text-red-800">Diagram Rendering Error</h3>
+          <p className="mt-1 text-sm text-red-700">{error.message || 'Failed to render diagram'}</p>
+          <p className="mt-2 text-xs text-red-600">
+            The diagram could not be rendered. Please check the diagram syntax or try again later.
+          </p>
+        </div>
+      </div>
+    </div>
+  ),
+});

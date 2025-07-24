@@ -24,16 +24,69 @@ Fever is one of the most common presenting complaints in pediatric emergency dep
 
 ### Red Flags - Immediate Medical Attention Required
 
-The following signs indicate serious illness and require immediate medical assessment:
+<Checklist
+  title="Red Flags Checklist"
+  items={[
+    {
+      id: "altered-consciousness",
+      label: "Altered consciousness or decreased responsiveness",
+      description: "Child is difficult to rouse or has abnormal responses",
+      critical: true
+    },
+    {
+      id: "shock",
+      label: "Signs of shock",
+      description: "Poor perfusion, prolonged capillary refill >2 seconds, tachycardia",
+      critical: true
+    },
+    {
+      id: "respiratory-distress",
+      label: "Respiratory distress or grunting",
+      description: "Increased work of breathing, nasal flaring, or grunting",
+      critical: true
+    },
+    {
+      id: "cyanosis",
+      label: "Cyanosis",
+      description: "Blue discoloration of skin or mucous membranes",
+      critical: true
+    },
+    {
+      id: "rash",
+      label: "Petechial or purpuric rash",
+      description: "Non-blanching rash that doesn't fade with pressure",
+      critical: true
+    },
+    {
+      id: "neck-stiffness",
+      label: "Neck stiffness or photophobia",
+      description: "Resistance to neck flexion or sensitivity to light",
+      critical: true
+    },
+    {
+      id: "bulging-fontanelle",
+      label: "Bulging fontanelle (in infants)",
+      description: "Tense or bulging anterior fontanelle",
+      critical: true
+    },
+    {
+      id: "severe-dehydration",
+      label: "Severe dehydration",
+      description: "Sunken eyes, reduced skin turgor, dry mucous membranes",
+      critical: true
+    }
+  ]}
+/>
 
-- Altered consciousness or decreased responsiveness
-- Signs of shock (poor perfusion, prolonged capillary refill &gt;2 seconds)
-- Respiratory distress or grunting
-- Cyanosis
-- Petechial or purpuric rash
-- Neck stiffness or photophobia
-- Bulging fontanelle (in infants)
-- Severe dehydration
+<CollapsibleSection title="Clinical Action for Red Flags">
+  If any red flags are present:
+  
+  1. **Immediate medical assessment** is required
+  2. **Consider activating emergency protocols** based on local guidelines
+  3. **Prepare for potential resuscitation** if signs of shock or respiratory failure
+  4. **Obtain urgent investigations** including blood cultures before antibiotics if possible
+  5. **Start empirical antibiotics** without delay if sepsis is suspected
+</CollapsibleSection>
 
 ### Age-Specific Considerations
 
@@ -59,38 +112,253 @@ The following signs indicate serious illness and require immediate medical asses
 
 ## Risk Stratification
 
-### High Risk Features
-- Age &lt;3 months with fever
-- Immunocompromised state
-- Chronic medical conditions
-- Toxic appearance
-- Persistent fever &gt;5 days
-- Poor response to antipyretics
+<Calculator
+  title="Pediatric Fever Risk Assessment"
+  fields={[
+    {
+      name: "age",
+      label: "Age",
+      type: "select",
+      options: [
+        { value: 3, label: "0-28 days" },
+        { value: 2, label: "29 days - 3 months" },
+        { value: 1, label: "3 months - 3 years" },
+        { value: 0, label: "Over 3 years" }
+      ],
+      required: true
+    },
+    {
+      name: "appearance",
+      label: "Appearance",
+      type: "select",
+      options: [
+        { value: 0, label: "Well-appearing" },
+        { value: 2, label: "Ill-appearing" },
+        { value: 3, label: "Toxic-appearing" }
+      ],
+      required: true
+    },
+    {
+      name: "temperature",
+      label: "Maximum Temperature (°C)",
+      type: "number",
+      min: 36,
+      max: 42,
+      required: true
+    },
+    {
+      name: "duration",
+      label: "Duration of Fever (days)",
+      type: "number",
+      min: 0,
+      max: 30,
+      required: true
+    },
+    {
+      name: "comorbidities",
+      label: "Comorbidities",
+      type: "select",
+      options: [
+        { value: 0, label: "None" },
+        { value: 1, label: "Minor chronic condition" },
+        { value: 2, label: "Immunocompromised" }
+      ],
+      required: true
+    }
+  ]}
+  onCalculate={(values) => {
+    let score = 0;
+    
+    // Age score
+    score += values.age;
+    
+    // Appearance score
+    score += values.appearance;
+    
+    // Temperature score
+    if (values.temperature >= 40) {
+      score += 2;
+    } else if (values.temperature >= 39) {
+      score += 1;
+    }
+    
+    // Duration score
+    if (values.duration >= 5) {
+      score += 1;
+    }
+    
+    // Comorbidities score
+    score += values.comorbidities;
+    
+    // Determine risk category and recommendations
+    let category = "";
+    let interpretation = "";
+    let recommendations = [];
+    
+    if (score >= 7) {
+      category = "High Risk";
+      interpretation = "High risk of serious bacterial infection";
+      recommendations = [
+        "Full septic workup recommended",
+        "Consider empirical antibiotics",
+        "Hospital admission advised",
+        "Close monitoring required"
+      ];
+    } else if (score >= 4) {
+      category = "Moderate Risk";
+      interpretation = "Moderate risk of serious bacterial infection";
+      recommendations = [
+        "Targeted investigations based on clinical assessment",
+        "Consider observation period",
+        "Low threshold for admission",
+        "Close follow-up if discharged"
+      ];
+    } else {
+      category = "Low Risk";
+      interpretation = "Low risk of serious bacterial infection";
+      recommendations = [
+        "Clinical assessment may be sufficient",
+        "Consider targeted investigations if indicated",
+        "Outpatient management appropriate with safety net advice",
+        "Follow-up as needed"
+      ];
+    }
+    
+    return {
+      value: score,
+      category,
+      interpretation,
+      recommendations
+    };
+  }}
+/>
 
-### Low Risk Features
-- Age &gt;3 months
-- Well-appearing child
-- Good oral intake
-- Normal activity level
-- Fever &lt;5 days duration
-- Good response to antipyretics
+### Management Decision Pathway
+
+<DecisionTree
+  nodes={[
+    {
+      id: "start",
+      question: "What is the child's age?",
+      options: [
+        { id: "neonate", label: "0-28 days", nextNodeId: "neonate-fever" },
+        { id: "young-infant", label: "29 days - 3 months", nextNodeId: "young-infant-fever" },
+        { id: "older-infant", label: "3 months - 3 years", nextNodeId: "appearance" },
+        { id: "child", label: "Over 3 years", nextNodeId: "appearance" }
+      ]
+    },
+    {
+      id: "neonate-fever",
+      question: "Does the neonate have a temperature ≥38°C?",
+      options: [
+        { id: "neonate-yes", label: "Yes", result: "Full septic workup and empirical antibiotics required. Admit to hospital." },
+        { id: "neonate-no", label: "No", nextNodeId: "appearance" }
+      ]
+    },
+    {
+      id: "young-infant-fever",
+      question: "Does the infant appear toxic or have any red flags?",
+      options: [
+        { id: "young-toxic-yes", label: "Yes", result: "Full septic workup and empirical antibiotics required. Admit to hospital." },
+        { id: "young-toxic-no", label: "No", nextNodeId: "young-infant-criteria" }
+      ]
+    },
+    {
+      id: "young-infant-criteria",
+      question: "Does the infant meet low-risk criteria? (Well-appearing, no focal infection, WBC 5-15k, normal urinalysis)",
+      options: [
+        { id: "criteria-yes", label: "Yes", result: "Consider outpatient management with close follow-up within 24 hours." },
+        { id: "criteria-no", label: "No", result: "Admit for observation and consider empirical antibiotics based on clinical assessment." }
+      ]
+    },
+    {
+      id: "appearance",
+      question: "How does the child appear?",
+      options: [
+        { id: "toxic", label: "Toxic-appearing", result: "Full septic workup and empirical antibiotics required. Admit to hospital." },
+        { id: "ill", label: "Ill-appearing but not toxic", nextNodeId: "source" },
+        { id: "well", label: "Well-appearing", nextNodeId: "source" }
+      ]
+    },
+    {
+      id: "source",
+      question: "Is there an identifiable source of infection?",
+      options: [
+        { id: "source-yes", label: "Yes", nextNodeId: "specific-source" },
+        { id: "source-no", label: "No", nextNodeId: "risk-factors" }
+      ]
+    },
+    {
+      id: "specific-source",
+      question: "What is the source of infection?",
+      options: [
+        { id: "uti", label: "Urinary tract infection", result: "Obtain urine culture and start appropriate antibiotics. Consider outpatient management if well-appearing." },
+        { id: "pneumonia", label: "Pneumonia", result: "Obtain chest X-ray if not already done. Start appropriate antibiotics. Consider admission based on severity." },
+        { id: "otitis", label: "Otitis media", result: "Consider antibiotics based on age and severity. Outpatient management appropriate if well-appearing." },
+        { id: "other", label: "Other identifiable source", nextNodeId: "risk-factors" }
+      ]
+    },
+    {
+      id: "risk-factors",
+      question: "Are there risk factors for serious bacterial infection?",
+      options: [
+        { id: "risk-yes", label: "Yes", result: "Consider targeted investigations based on risk factors. Low threshold for empirical antibiotics and admission." },
+        { id: "risk-no", label: "No", result: "Symptomatic management appropriate. Provide safety net advice and arrange follow-up as needed." }
+      ]
+    }
+  ]}
+  startNode="start"
+/>
+
+### Febrile Child Assessment Flowchart
+
+<MermaidDiagram
+  chart={`
+flowchart TD
+    A[Febrile Child] --> B{Age?}
+    B -->|0-28 days| C[Full septic workup\nEmpirical antibiotics\nAdmit]
+    B -->|29d-3m| D{Appears toxic\nor has red flags?}
+    B -->|>3 months| E{Appears toxic?}
+    
+    D -->|Yes| C
+    D -->|No| F{Meets low-risk\ncriteria?}
+    
+    F -->|Yes| G[Consider outpatient\nmanagement with\nclose follow-up]
+    F -->|No| H[Admit for observation\nConsider antibiotics]
+    
+    E -->|Yes| C
+    E -->|No| I{Identifiable\nsource?}
+    
+    I -->|Yes| J[Targeted treatment\nbased on source]
+    I -->|No| K{Risk factors for\nserious infection?}
+    
+    K -->|Yes| L[Consider investigations\nLow threshold for\nantibiotics/admission]
+    K -->|No| M[Symptomatic management\nSafety net advice\nFollow-up as needed]
+    
+    style C fill:#ffcccc
+    style H fill:#ffffcc
+    style L fill:#ffffcc
+  `}
+/>
 
 ## Investigation Guidelines
 
-### Routine Investigations
-Consider the following based on clinical assessment:
+<CollapsibleSection title="Routine Investigations">
+  Consider the following based on clinical assessment:
 
-- **Urinalysis and culture**: For all febrile children &lt;2 years without obvious source
-- **Blood cultures**: For toxic-appearing children or those at high risk
-- **Full blood count**: If bacterial infection suspected
-- **C-reactive protein**: May help differentiate bacterial from viral infections
+  - **Urinalysis and culture**: For all febrile children &lt;2 years without obvious source
+  - **Blood cultures**: For toxic-appearing children or those at high risk
+  - **Full blood count**: If bacterial infection suspected
+  - **C-reactive protein**: May help differentiate bacterial from viral infections
+</CollapsibleSection>
 
-### Additional Investigations
-Based on clinical presentation:
+<CollapsibleSection title="Additional Investigations">
+  Based on clinical presentation:
 
-- **Chest X-ray**: If respiratory symptoms present
-- **Lumbar puncture**: If meningitis suspected
-- **Stool culture**: If gastroenteritis with blood/mucus
+  - **Chest X-ray**: If respiratory symptoms present
+  - **Lumbar puncture**: If meningitis suspected
+  - **Stool culture**: If gastroenteritis with blood/mucus
+</CollapsibleSection>
 
 ## Management Pathways
 
@@ -101,68 +369,130 @@ Based on clinical presentation:
 4. **Identify red flags and high-risk features**
 5. **Initiate appropriate investigations**
 
-### Antipyretic Therapy
-- **Paracetamol**: 15mg/kg every 4-6 hours (maximum 60mg/kg/day)
-- **Ibuprofen**: 10mg/kg every 6-8 hours (maximum 40mg/kg/day)
-- Avoid aspirin in children due to Reye's syndrome risk
-- Alternating paracetamol and ibuprofen may be considered for comfort
+<CollapsibleSection title="Antipyretic Therapy">
+  - **Paracetamol**: 15mg/kg every 4-6 hours (maximum 60mg/kg/day)
+  - **Ibuprofen**: 10mg/kg every 6-8 hours (maximum 40mg/kg/day)
+  - Avoid aspirin in children due to Reye's syndrome risk
+  - Alternating paracetamol and ibuprofen may be considered for comfort
+</CollapsibleSection>
 
-### Antibiotic Therapy
-Consider empirical antibiotics for:
-- Neonates with fever
-- Toxic-appearing children
-- High-risk patients with suspected bacterial infection
-- Specific infections (UTI, pneumonia, etc.)
+<CollapsibleSection title="Antibiotic Therapy">
+  Consider empirical antibiotics for:
+  - Neonates with fever
+  - Toxic-appearing children
+  - High-risk patients with suspected bacterial infection
+  - Specific infections (UTI, pneumonia, etc.)
+  
+  **Common Empirical Regimens:**
+  
+  | Age Group | First-line Therapy | Alternative |
+  |-----------|-------------------|------------|
+  | 0-28 days | Ampicillin + Gentamicin | Cefotaxime + Ampicillin |
+  | 1-3 months | Ceftriaxone | Ampicillin + Gentamicin |
+  | >3 months | Based on suspected source | Consider local resistance patterns |
+</CollapsibleSection>
 
 ## Discharge Planning
 
-### Safe Discharge Criteria
-- Well-appearing child
-- Adequate oral intake
-- Normal vital signs for age
-- Reliable caregivers
-- Access to follow-up care
-- Clear safety net advice provided
+<CollapsibleSection title="Safe Discharge Criteria">
+  <Checklist
+    title="Discharge Safety Checklist"
+    items={[
+      {
+        id: "appearance",
+        label: "Well-appearing child",
+        description: "Child is alert, interactive and has normal behavior for age"
+      },
+      {
+        id: "intake",
+        label: "Adequate oral intake",
+        description: "Child is able to maintain hydration with oral fluids"
+      },
+      {
+        id: "vitals",
+        label: "Normal vital signs for age",
+        description: "Temperature, heart rate, respiratory rate, and oxygen saturation within normal limits"
+      },
+      {
+        id: "caregivers",
+        label: "Reliable caregivers",
+        description: "Caregivers understand the condition and follow-up plan"
+      },
+      {
+        id: "follow-up",
+        label: "Access to follow-up care",
+        description: "Arrangements for appropriate follow-up have been made"
+      },
+      {
+        id: "safety-net",
+        label: "Clear safety net advice provided",
+        description: "Written information on when to return has been provided"
+      }
+    ]}
+  />
+</CollapsibleSection>
 
-### Safety Net Advice
-Advise parents to return if:
-- Child becomes more unwell
-- Fever persists >5 days
-- Poor oral intake or signs of dehydration
-- Rash develops
-- Breathing difficulties
-- Persistent vomiting
-- Parental concern
+<CollapsibleSection title="Safety Net Advice">
+  Advise parents to return if:
+  - Child becomes more unwell
+  - Fever persists >5 days
+  - Poor oral intake or signs of dehydration
+  - Rash develops
+  - Breathing difficulties
+  - Persistent vomiting
+  - Parental concern
+</CollapsibleSection>
 
-### Follow-up
-- Arrange appropriate follow-up based on clinical assessment
-- Consider telephone follow-up within 24-48 hours
-- Ensure results of investigations are followed up
-- Provide clear written information
+<CollapsibleSection title="Follow-up">
+  - Arrange appropriate follow-up based on clinical assessment
+  - Consider telephone follow-up within 24-48 hours
+  - Ensure results of investigations are followed up
+  - Provide clear written information
+</CollapsibleSection>
 
 ## Special Considerations
 
-### Febrile Seizures
-- Occur in 3-5% of children aged 6 months to 5 years
-- Usually benign but require assessment
-- Consider underlying cause of fever
-- Provide parental education and reassurance
+<CollapsibleSection title="Febrile Seizures">
+  - Occur in 3-5% of children aged 6 months to 5 years
+  - Usually benign but require assessment
+  - Consider underlying cause of fever
+  - Provide parental education and reassurance
+  
+  **Simple Febrile Seizure Criteria:**
+  - Duration <15 minutes
+  - Generalized (not focal)
+  - No recurrence within 24 hours
+  - Complete recovery
+</CollapsibleSection>
 
-### Kawasaki Disease
-Consider in children with:
-- Fever >5 days
-- Conjunctivitis
-- Rash
-- Lymphadenopathy
-- Mucositis
-- Extremity changes
+<CollapsibleSection title="Kawasaki Disease">
+  Consider in children with:
+  - Fever >5 days
+  - Conjunctivitis
+  - Rash
+  - Lymphadenopathy
+  - Mucositis
+  - Extremity changes
+  
+  **Management:**
+  - Early treatment with IVIG reduces risk of coronary artery aneurysms
+  - Consult with pediatric specialist
+  - Echocardiogram recommended
+</CollapsibleSection>
 
-### Meningococcal Disease
-High index of suspicion for:
-- Rapid onset of illness
-- Petechial/purpuric rash
-- Shock
-- Altered consciousness
+<CollapsibleSection title="Meningococcal Disease">
+  High index of suspicion for:
+  - Rapid onset of illness
+  - Petechial/purpuric rash
+  - Shock
+  - Altered consciousness
+  
+  **Management:**
+  - Immediate empirical antibiotics
+  - Aggressive fluid resuscitation if shocked
+  - Consider steroids based on local guidelines
+  - Public health notification required
+</CollapsibleSection>
 
 ## Quality Indicators
 

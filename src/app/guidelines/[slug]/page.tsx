@@ -1,9 +1,11 @@
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { getGuidelineBySlug, getAllGuidelines } from '@/lib/guidelines';
-import GuidelineLayout from '@/components/layout/GuidelineLayout';
+import { GuidelineLayout } from '@/components/layout/GuidelineLayout';
 import { Calculator, Checklist, DecisionTree, MermaidDiagram } from '@/components/interactive';
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 // MDX components that can be used in guidelines
 const mdxComponents = {
@@ -15,25 +17,25 @@ const mdxComponents = {
   // Add custom styling for standard markdown elements
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h1: ({ children, ...props }: any) => (
-    <h1 className="text-3xl font-bold text-gray-900 mb-6 border-b border-gray-200 pb-4" {...props}>
+    <h1 className="text-[1.875rem] font-[700] text-gray-900 mb-6 border-b border-gray-200 pb-4" {...props}>
       {children}
     </h1>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h2: ({ children, ...props }: any) => (
-    <h2 className="text-2xl font-semibold text-gray-900 mb-4 mt-8" {...props}>
+    <h2 className="text-[1.5rem] font-[600] text-gray-900 mb-4 mt-8" {...props}>
       {children}
     </h2>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h3: ({ children, ...props }: any) => (
-    <h3 className="text-xl font-semibold text-gray-900 mb-3 mt-6" {...props}>
+    <h3 className="text-[1.25rem] font-[600] text-gray-900 mb-3 mt-6" {...props}>
       {children}
     </h3>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h4: ({ children, ...props }: any) => (
-    <h4 className="text-lg font-semibold text-gray-900 mb-2 mt-4" {...props}>
+    <h4 className="text-[1.125rem] font-[600] text-gray-900 mb-2 mt-4" {...props}>
       {children}
     </h4>
   ),
@@ -101,7 +103,7 @@ const mdxComponents = {
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   strong: ({ children, ...props }: any) => (
-    <strong className="font-semibold text-gray-900" {...props}>
+    <strong className="font-[600] text-gray-900" {...props}>
       {children}
     </strong>
   ),
@@ -119,25 +121,52 @@ interface GuidelinePageProps {
   }>;
 }
 
+// Wrap MDX content with error boundary
+function GuidelineContent({ content }: { content: string }) {
+  return (
+    <ErrorBoundary
+      fallback={
+        <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
+          <h3 className="text-lg font-medium text-red-800 mb-2">Error Rendering Guideline</h3>
+          <p className="text-red-700">
+            There was an error rendering this guideline content. Please try refreshing the page or contact support if the issue persists.
+          </p>
+        </div>
+      }
+    >
+      <div className="prose prose-lg max-w-none">
+        <MDXRemote
+          source={content}
+          components={mdxComponents}
+        />
+      </div>
+    </ErrorBoundary>
+  );
+}
+
+// Loading state component
+function GuidelineLoading() {
+  return (
+    <div className="animate-pulse space-y-6">
+      <Skeleton variant="guideline" />
+    </div>
+  );
+}
+
 // eslint-disable-next-line import/no-default-export
 export default async function GuidelinePage({ params }: GuidelinePageProps) {
   const { slug } = await params;
-  
+
   try {
     const guideline = await getGuidelineBySlug(slug);
-    
+
     if (!guideline) {
       notFound();
     }
 
     return (
       <GuidelineLayout guideline={guideline}>
-        <div className="prose prose-lg max-w-none">
-          <MDXRemote 
-            source={guideline.content} 
-            components={mdxComponents}
-          />
-        </div>
+        <GuidelineContent content={guideline.content} />
       </GuidelineLayout>
     );
   } catch (error) {
@@ -162,10 +191,10 @@ export async function generateStaticParams() {
 // Generate metadata for each guideline page
 export async function generateMetadata({ params }: GuidelinePageProps) {
   const { slug } = await params;
-  
+
   try {
     const guideline = await getGuidelineBySlug(slug);
-    
+
     if (!guideline) {
       return {
         title: 'Guideline Not Found',

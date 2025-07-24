@@ -24,7 +24,7 @@ export function parseMDXFile(filePath: string): MDXContent {
 /**
  * Validate and type-check frontmatter data
  */
-function validateFrontmatter(data: Record<string, unknown>): GuidelineFrontmatter {
+export function validateFrontmatter(data: Record<string, unknown>): GuidelineFrontmatter {
   const requiredFields = ['title', 'summary', 'tags', 'lastUpdated', 'version', 'category'];
   
   for (const field of requiredFields) {
@@ -153,4 +153,14 @@ export function processFrontmatter(frontmatter: GuidelineFrontmatter): Guideline
     // Ensure dates are properly formatted
     lastUpdated: new Date(frontmatter.lastUpdated).toISOString().split('T')[0]
   };
+}
+
+/**
+ * Process MDX content for rendering
+ * This function can be extended to transform or enhance MDX content
+ */
+export function processMDXContent(content: string): string {
+  // Currently just returns the content as-is
+  // This function can be extended to add preprocessing steps
+  return content;
 }

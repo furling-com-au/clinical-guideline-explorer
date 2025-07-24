@@ -1,28 +1,124 @@
-export default function Home() {
-  // Placeholder guideline data - will be replaced with actual data fetching later
-  const guidelines = [
-    {
-      slug: 'febrile-child',
-      title: 'Febrile Child',
-      summary: 'Assessment and management of fever in pediatric patients',
-      tags: ['Pediatrics', 'Emergency'],
-      category: 'Pediatrics' as const,
-    },
-    // Placeholder for future guidelines
-    {
-      slug: 'coming-soon',
-      title: 'More Guidelines Coming Soon',
-      summary: 'Additional clinical guidelines will be added to the system',
-      tags: ['General'],
-      category: 'General' as const,
-    },
-  ];
+import { Suspense } from 'react';
+import { 
+  getAllGuidelines, 
+  getGuidelineTags,
+  getGuidelineStats
+} from '@/lib/guidelines';
+import { ClientSideSearch } from '@/components/ui/ClientSideSearch';
+import { GuidelineCardSkeleton, Skeleton } from '@/components/ui/Skeleton';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
+// Loading component for the search section
+function SearchSectionLoading() {
   return (
-    <div className="space-y-8">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-full rounded-md" />
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-8 w-20 rounded-full" />
+          <Skeleton className="h-8 w-24 rounded-full" />
+          <Skeleton className="h-8 w-16 rounded-full" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          <GuidelineCardSkeleton />
+          <GuidelineCardSkeleton />
+          <GuidelineCardSkeleton />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Stats section with loading state
+async function StatsSection() {
+  try {
+    const stats = await getGuidelineStats();
+    const allGuidelines = await getAllGuidelines();
+    
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
+          <p className="text-sm text-gray-500">Total Guidelines</p>
+          <p className="text-2xl font-bold text-blue-600">{stats.totalGuidelines}</p>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
+          <p className="text-sm text-gray-500">Categories</p>
+          <p className="text-2xl font-bold text-blue-600">{stats.categoriesCount}</p>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
+          <p className="text-sm text-gray-500">Tags</p>
+          <p className="text-2xl font-bold text-blue-600">{stats.tagsCount}</p>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
+          <p className="text-sm text-gray-500">Last Updated</p>
+          <p className="text-2xl font-bold text-blue-600">
+            {allGuidelines.length > 0 
+              ? new Date(allGuidelines[0].lastUpdated).toLocaleDateString() 
+              : 'N/A'}
+          </p>
+        </div>
+      </div>
+    );
+  } catch (error) {
+    console.error('Error loading stats:', error);
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <p className="text-red-700 text-sm">
+          Error loading statistics. Please try refreshing the page.
+        </p>
+      </div>
+    );
+  }
+}
+
+// Loading state for stats section
+function StatsLoading() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
+          <Skeleton className="h-4 w-20 mx-auto mb-2" />
+          <Skeleton className="h-8 w-12 mx-auto" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Search section with error boundary
+async function SearchSection() {
+  try {
+    const allGuidelines = await getAllGuidelines();
+    const allTags = await getGuidelineTags();
+    
+    return (
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
+        <ErrorBoundary
+          fallback={
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <h3 className="text-lg font-medium text-red-800 mb-2">Search Error</h3>
+              <p className="text-red-700">
+                There was an error loading the search functionality. Please try refreshing the page.
+              </p>
+            </div>
+          }
+        >
+          <ClientSideSearch initialGuidelines={allGuidelines} allTags={allTags} />
+        </ErrorBoundary>
+      </div>
+    );
+  } catch (error) {
+    console.error('Error loading search section:', error);
+    throw error; // Let the error boundary handle it
+  }
+}
+
+export default function Home() {
+  return (
+    <div className="container mx-auto px-4 py-8 space-y-8">
       {/* Header Section */}
       <div className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+        <h1 className="text-[1.875rem] sm:text-[2.25rem] font-bold text-gray-900 mb-4">
           Clinical Guidelines Explorer
         </h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
@@ -31,55 +127,20 @@ export default function Home() {
         </p>
       </div>
 
-      {/* Guidelines Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {guidelines.map((guideline) => (
-          <div
-            key={guideline.slug}
-            className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 p-6 border border-gray-200"
-          >
-            <div className="space-y-4">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                  {guideline.title}
-                </h2>
-                <p className="text-gray-600 text-sm">
-                  {guideline.summary}
-                </p>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                {guideline.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+      {/* Search and Filter Section with Suspense */}
+      <Suspense fallback={<SearchSectionLoading />}>
+        <SearchSection />
+      </Suspense>
 
-              <div className="pt-2">
-                {guideline.slug === 'febrile-child' ? (
-                  <button className="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium">
-                    View Guideline
-                  </button>
-                ) : (
-                  <button 
-                    disabled 
-                    className="w-full bg-gray-300 text-gray-500 px-4 py-2 rounded-md cursor-not-allowed font-medium"
-                  >
-                    Coming Soon
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Stats Section with Suspense */}
+      <Suspense fallback={<StatsLoading />}>
+        <div aria-label="stats grid">
+          <StatsSection />
+        </div>
+      </Suspense>
 
       {/* Info Section */}
-      <div className="bg-blue-50 rounded-lg p-6 mt-12">
+      <div className="bg-blue-50 rounded-lg p-6">
         <h3 className="text-lg font-semibold text-blue-900 mb-2">
           About This Application
         </h3>

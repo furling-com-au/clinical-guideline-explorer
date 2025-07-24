@@ -1,0 +1,79 @@
+/* Responsive Utilities */
+
+/* Improved touch targets for interactive elements */
+@media (max-width: 768px) {
+  /* Ensure buttons and interactive elements have sufficient touch area */
+  button, 
+  [role="button"],
+  a.btn,
+  .interactive-element {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Increase form element touch targets */
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  
+  /* Improve spacing for stacked elements */
+  .stack-mobile > * + * {
+    margin-top: 1rem;
+  }
+  
+  /* Ensure proper text sizing for readability */
+  body {
+    font-size: 16px;
+  }
+  
+  /* Improve scrolling experience */
+  .overflow-scroll-touch {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Safe area insets for modern mobile devices */
+@supports (padding: max(0px)) {
+  .safe-area-inset-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  
+  .safe-area-inset-top {
+    padding-top: max(1rem, env(safe-area-inset-top));
+  }
+}
+
+/* Improved focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid theme('colors.blue.500');
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars but maintain functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* Responsive typography */
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.5rem;
+  }
+  
+  h2 {
+    font-size: 1.25rem;
+  }
+  
+  h3 {
+    font-size: 1.125rem;
+  }
+}

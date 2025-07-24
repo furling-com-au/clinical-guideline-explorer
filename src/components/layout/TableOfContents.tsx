@@ -10,7 +10,7 @@ interface TableOfContentsProps {
   mobile?: boolean;
 }
 
-export function TableOfContents({ items, className, mobile = false }: TableOfContentsProps) {
+export function TableOfContents({ items, className, mobile = false }: TableOfContentsProps): React.ReactElement {
   const [activeId, setActiveId] = useState<string>('');
   const [isVisible, setIsVisible] = useState(!mobile);
 
@@ -48,9 +48,14 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
   const handleClick = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
+      // Add offset for fixed header
+      const headerOffset = 80;
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
       });
       
       // Update URL hash without triggering scroll
@@ -67,14 +72,14 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
     setIsVisible(!isVisible);
   };
 
-  if (!items.length) return null;
+  if (!items.length) return <></>;  // Return empty fragment instead of null
 
   return (
     <nav className={cn('table-of-contents', className)}>
       {mobile && (
         <button
           onClick={toggleVisibility}
-          className="flex items-center justify-between w-full p-3 text-left bg-gray-50 border border-gray-200 rounded-lg mb-2 hover:bg-gray-100 transition-colors"
+          className="flex items-center justify-between w-full min-h-touch p-4 text-left bg-gray-50 border border-gray-200 rounded-lg mb-2 hover:bg-gray-100 active:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
           aria-expanded={isVisible}
         >
           <span className="font-medium text-gray-900">Table of Contents</span>
@@ -86,6 +91,7 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
+            aria-hidden="true"
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -103,12 +109,28 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
           </h3>
         )}
         
-        <TOCList 
-          items={items} 
-          activeId={activeId} 
-          onItemClick={handleClick}
-          level={0}
-        />
+        <div className={cn(
+          mobile && isVisible && 'max-h-[60vh] overflow-y-auto pr-2',
+          'scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent'
+        )}>
+          <TOCList 
+            items={items} 
+            activeId={activeId} 
+            onItemClick={handleClick}
+            level={0}
+          />
+        </div>
+        
+        {mobile && isVisible && (
+          <div className="mt-3 pt-3 border-t border-gray-200 text-center">
+            <button
+              onClick={toggleVisibility}
+              className="text-sm text-blue-600 hover:text-blue-800 focus:outline-none focus:underline"
+            >
+              Close
+            </button>
+          </div>
+        )}
       </div>
     </nav>
   );
@@ -132,8 +154,9 @@ function TOCList({ items, activeId, onItemClick, level }: TOCListProps) {
           <button
             onClick={() => onItemClick(item.id)}
             className={cn(
-              'block w-full text-left py-1 px-2 rounded text-sm transition-colors hover:bg-gray-100',
+              'block w-full text-left py-2 px-3 rounded text-sm transition-colors hover:bg-gray-100 active:bg-gray-200',
               'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+              'min-h-[36px]', // Smaller than standard touch target but still accessible
               activeId === item.id 
                 ? 'text-blue-600 bg-blue-50 font-medium border-l-2 border-blue-600 pl-3' 
                 : 'text-gray-600 hover:text-gray-900',

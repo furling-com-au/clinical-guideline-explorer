@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import Navigation from '../Navigation';
+import { Navigation } from '../Navigation';
 
 // Mock Next.js Link component
 jest.mock('next/link', () => {
@@ -19,7 +19,8 @@ describe('Navigation', () => {
   it('renders brand logo and navigation links', () => {
     render(<Navigation />);
     
-    expect(screen.getByText('Clinical Guidelines')).toBeInTheDocument();
+    // Check for the span with Clinical Guidelines text
+    expect(screen.getByText('Clinical Guidelines', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByText('Home')).toHaveLength(2); // Desktop and mobile
     expect(screen.getAllByText('Guidelines')).toHaveLength(2); // Desktop and mobile
   });
@@ -41,7 +42,7 @@ describe('Navigation', () => {
   it('shows mobile menu button on smaller screens', () => {
     render(<Navigation />);
     
-    const mobileButton = screen.getByRole('button');
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
     const mobileButtonContainer = mobileButton.parentElement;
     expect(mobileButtonContainer).toHaveClass('md:hidden');
     expect(mobileButton).toHaveAttribute('aria-expanded', 'false');
@@ -50,91 +51,98 @@ describe('Navigation', () => {
   it('toggles mobile menu when hamburger button is clicked', () => {
     render(<Navigation />);
     
-    const mobileButton = screen.getByRole('button');
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
     // Get the mobile menu by finding the div that contains the mobile navigation links
-    const mobileMenu = screen.getByRole('navigation').lastElementChild;
+    const mobileMenu = screen.getByRole('navigation').querySelector('[class*="transform"]');
     
     // Initially closed
-    expect(mobileMenu).toHaveClass('hidden', 'md:hidden');
+    expect(mobileMenu).toHaveClass('translate-x-full');
     
     // Click to open
     fireEvent.click(mobileButton);
-    expect(mobileMenu).toHaveClass('block', 'md:hidden');
+    expect(mobileMenu).toHaveClass('translate-x-0');
     
     // Click to close
     fireEvent.click(mobileButton);
-    expect(mobileMenu).toHaveClass('hidden', 'md:hidden');
+    expect(mobileMenu).toHaveClass('translate-x-full');
   });
 
   it('shows correct icons based on menu state', () => {
     render(<Navigation />);
     
-    const mobileButton = screen.getByRole('button');
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
     
-    // Initially shows hamburger icon
-    const hamburgerIcon = mobileButton.querySelector('svg:first-of-type');
-    const closeIcon = mobileButton.querySelector('svg:last-of-type');
-    
-    expect(hamburgerIcon).toHaveClass('block');
-    expect(closeIcon).toHaveClass('hidden');
+    // Initially shows hamburger icon (Bars3Icon)
+    const hamburgerIcon = mobileButton.querySelector('svg');
+    expect(hamburgerIcon).toBeInTheDocument();
     
     // Click to open menu
     fireEvent.click(mobileButton);
     
-    expect(hamburgerIcon).toHaveClass('hidden');
-    expect(closeIcon).toHaveClass('block');
+    // Now the close button should be visible
+    const closeButton = screen.getByLabelText('Close menu');
+    expect(closeButton).toBeInTheDocument();
   });
 
   it('closes mobile menu when navigation link is clicked', () => {
     render(<Navigation />);
     
-    const mobileButton = screen.getByRole('button');
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
     
     // Open mobile menu
     fireEvent.click(mobileButton);
     
-    const mobileMenu = screen.getByRole('navigation').lastElementChild;
-    expect(mobileMenu).toHaveClass('block', 'md:hidden');
+    const mobileMenu = screen.getByRole('navigation').querySelector('[class*="transform"]');
+    expect(mobileMenu).toHaveClass('translate-x-0');
     
     // Click on mobile navigation link
-    const mobileHomeLink = screen.getAllByText('Home')[1]; // Second one is mobile
+    const mobileLinks = screen.getAllByText('Home');
+    // Find the one in the mobile menu
+    const mobileHomeLink = Array.from(mobileLinks).find(link => 
+      link.closest('[class*="translate-x"]')
+    );
     fireEvent.click(mobileHomeLink);
     
-    expect(mobileMenu).toHaveClass('hidden', 'md:hidden');
+    expect(mobileMenu).toHaveClass('translate-x-full');
   });
 
   it('has proper link hrefs', () => {
     render(<Navigation />);
     
-    const brandLink = screen.getByText('Clinical Guidelines');
+    // Find the brand link that contains the span with "Clinical Guidelines"
+    const brandLinkElement = screen.getByText('Clinical Guidelines', { selector: 'span' }).closest('a');
     const homeLinks = screen.getAllByText('Home');
     const guidelineLinks = screen.getAllByText('Guidelines');
     
-    expect(brandLink).toHaveAttribute('href', '/');
+    expect(brandLinkElement).toHaveAttribute('href', '/');
     homeLinks.forEach(link => {
-      expect(link).toHaveAttribute('href', '/');
+      expect(link.closest('a')).toHaveAttribute('href', '/');
     });
     guidelineLinks.forEach(link => {
-      expect(link).toHaveAttribute('href', '/guidelines');
+      expect(link.closest('a')).toHaveAttribute('href', '/guidelines');
     });
   });
 
   it('has mobile-friendly touch targets', () => {
     render(<Navigation />);
     
-    const mobileButton = screen.getByRole('button');
-    expect(mobileButton).toHaveClass('p-2'); // Adequate padding for touch
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
+    expect(mobileButton).toHaveClass('min-h-touch', 'min-w-touch'); // Adequate size for touch
     
     const mobileLinks = screen.getAllByText('Home');
-    const mobileHomeLink = mobileLinks[1]; // Mobile version
-    expect(mobileHomeLink).toHaveClass('px-3', 'py-2'); // Mobile-friendly padding
+    // Find the desktop version which should have min-h-touch
+    const desktopHomeLink = mobileLinks.find(link => 
+      !link.closest('[class*="translate-x"]') && link.closest('.hidden.md\\:block')
+    );
+    expect(desktopHomeLink).toHaveClass('min-h-touch'); // Mobile-friendly size
   });
 
   it('has proper accessibility attributes', () => {
     render(<Navigation />);
     
-    const mobileButton = screen.getByRole('button');
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
     expect(mobileButton).toHaveAttribute('aria-expanded');
+    expect(mobileButton).toHaveAttribute('aria-label');
     
     const srText = screen.getByText('Open main menu');
     expect(srText).toHaveClass('sr-only');
@@ -143,13 +151,18 @@ describe('Navigation', () => {
   it('has hover and focus states', () => {
     render(<Navigation />);
     
-    const brandLink = screen.getByText('Clinical Guidelines');
-    expect(brandLink).toHaveClass('hover:text-blue-700');
+    // Find the brand link that contains the span with "Clinical Guidelines"
+    const brandLinkElement = screen.getByText('Clinical Guidelines', { selector: 'span' }).closest('a');
+    expect(brandLinkElement).toHaveClass('hover:text-blue-700');
     
-    const homeLink = screen.getAllByText('Home')[0]; // Desktop version
-    expect(homeLink).toHaveClass('hover:text-blue-600', 'transition-colors');
+    const homeLinks = screen.getAllByText('Home');
+    // Find the desktop version
+    const desktopHomeLink = homeLinks.find(link => 
+      !link.closest('[class*="translate-x"]') && link.closest('.hidden.md\\:block')
+    );
+    expect(desktopHomeLink).toHaveClass('hover:text-blue-600', 'transition-colors');
     
-    const mobileButton = screen.getByRole('button');
+    const mobileButton = screen.getByLabelText('Toggle navigation menu');
     expect(mobileButton).toHaveClass('focus:ring-2', 'focus:ring-blue-500');
   });
 

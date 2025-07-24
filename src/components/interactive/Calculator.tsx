@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
+import { withErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { CalculatorSkeleton } from '@/components/ui/Skeleton';
 
 export interface CalculatorField {
   name: string;
@@ -31,15 +33,25 @@ interface ValidationError {
   message: string;
 }
 
-export const Calculator = ({
+function CalculatorComponent({
   title,
   fields,
   onCalculate,
   className = ''
-}: CalculatorProps): React.ReactElement => {
+}: CalculatorProps): React.ReactElement {
   const [values, setValues] = useState<Record<string, number>>({});
   const [result, setResult] = useState<CalculatorResult | null>(null);
   const [errors, setErrors] = useState<ValidationError[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Simulate loading state for better UX
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 300);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   const validateField = useCallback((
     field: CalculatorField,
@@ -73,7 +85,10 @@ export const Calculator = ({
       
       const error = validateField(field, numValue);
       if (error) {
-        setErrors(prev => [...prev, { field: fieldName, message: error }]);
+        setErrors(prev => {
+          const filtered = prev.filter(e => e.field !== fieldName);
+          return [...filtered, { field: fieldName, message: error }];
+        });
       } else {
         setErrors(prev => prev.filter(e => e.field !== fieldName));
       }
@@ -121,8 +136,14 @@ export const Calculator = ({
       const calculationResult = onCalculate(values);
       setResult(calculationResult);
       setErrors([]);
-    } catch {
-      setErrors([{ field: 'calculation', message: 'Error performing calculation' }]);
+    } catch (error) {
+      console.error('Calculation error:', error);
+      setErrors([{ 
+        field: 'calculation', 
+        message: error instanceof Error 
+          ? `Error: ${error.message}` 
+          : 'Error performing calculation' 
+      }]);
       setResult(null);
     }
   }, [values, validateAllFields, onCalculate]);
@@ -137,6 +158,10 @@ export const Calculator = ({
   const canCalculate = hasRequiredFields 
     ? fields.filter(field => field.required).every(field => !isNaN(values[field.name]))
     : Object.keys(values).some(key => !isNaN(values[key]));
+
+  if (isLoading) {
+    return <CalculatorSkeleton className={className} />;
+  }
 
   return (
     <div className={`bg-white border border-gray-200 rounded-lg p-6 shadow-sm ${className}`}>
@@ -164,7 +189,7 @@ export const Calculator = ({
                   max={field.max}
                   value={isNaN(values[field.name]) ? '' : values[field.name]}
                   onChange={(e) => handleInputChange(field.name, e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                  className={`w-full px-4 py-3 min-h-touch border rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                     fieldError ? 'border-red-300' : 'border-gray-300'
                   }`}
                   placeholder={`Enter ${field.label.toLowerCase()}`}
@@ -174,7 +199,7 @@ export const Calculator = ({
                   id={field.name}
                   value={isNaN(values[field.name]) ? '' : values[field.name]}
                   onChange={(e) => handleSelectChange(field.name, e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                  className={`w-full px-4 py-3 min-h-touch border rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                     fieldError ? 'border-red-300' : 'border-gray-300'
                   }`}
                 >
@@ -197,7 +222,7 @@ export const Calculator = ({
         <button
           onClick={handleCalculate}
           disabled={!canCalculate}
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+          className="w-full bg-blue-600 text-white py-3 px-4 min-h-touch rounded-md text-base font-medium hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
         >
           Calculate
         </button>
@@ -247,4 +272,32 @@ export const Calculator = ({
       </div>
     </div>
   );
-};
+}
+
+// Export the component wrapped with error boundary
+export const Calculator = withErrorBoundary(CalculatorComponent, {
+  componentName: 'Calculator',
+  fallback: (error, reset) => (
+    <div className="bg-white border border-red-200 rounded-lg p-6 shadow-sm">
+      <div className="flex items-start space-x-3">
+        <div className="flex-shrink-0">
+          <svg className="h-6 w-6 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-medium text-red-800">Calculator Error</h3>
+          <p className="mt-2 text-sm text-red-700">
+            {error.message || 'An error occurred while rendering the calculator.'}
+          </p>
+          <button
+            onClick={reset}
+            className="mt-3 px-4 py-2 bg-red-100 text-red-700 text-sm font-medium rounded-md hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    </div>
+  ),
+});

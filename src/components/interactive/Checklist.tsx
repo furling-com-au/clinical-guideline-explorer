@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
+import { withErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { ChecklistSkeleton } from '@/components/ui/Skeleton';
 
 export interface ChecklistItem {
   id: string;
@@ -16,13 +18,23 @@ export interface ChecklistProps {
   className?: string;
 }
 
-export const Checklist: React.FC<ChecklistProps> = ({
+function ChecklistComponent({
   title,
   items,
   onUpdate,
   className = ''
-}) => {
+}: ChecklistProps): React.ReactElement {
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Simulate loading state for better UX
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 300);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleItemToggle = useCallback((itemId: string) => {
     setCheckedItems(prev => {
@@ -35,7 +47,11 @@ export const Checklist: React.FC<ChecklistProps> = ({
       
       // Call onUpdate callback if provided
       if (onUpdate) {
-        onUpdate(Array.from(newCheckedItems));
+        try {
+          onUpdate(Array.from(newCheckedItems));
+        } catch (error) {
+          console.error('Error in checklist onUpdate callback:', error);
+        }
       }
       
       return newCheckedItems;
@@ -46,9 +62,26 @@ export const Checklist: React.FC<ChecklistProps> = ({
     return checkedItems.has(itemId);
   }, [checkedItems]);
 
-  const criticalItems = items.filter(item => item.critical);
+  // Validate items to ensure they have required properties
+  const validItems = items?.filter(item => item && typeof item.id === 'string' && typeof item.label === 'string') || [];
+  
+  const criticalItems = validItems.filter(item => item.critical);
   const checkedCriticalItems = criticalItems.filter(item => isItemChecked(item.id));
   const hasCriticalItems = criticalItems.length > 0;
+
+  if (isLoading) {
+    return <ChecklistSkeleton className={className} />;
+  }
+
+  // Graceful degradation if no items are provided
+  if (!validItems.length) {
+    return (
+      <div className={`bg-white border border-gray-200 rounded-lg p-6 shadow-sm ${className}`}>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">{title}</h3>
+        <p className="text-gray-500">No checklist items available.</p>
+      </div>
+    );
+  }
 
   return (
     <div className={`bg-white border border-gray-200 rounded-lg p-6 shadow-sm ${className}`}>
@@ -73,7 +106,7 @@ export const Checklist: React.FC<ChecklistProps> = ({
       </div>
 
       <div className="space-y-3">
-        {items.map((item) => {
+        {validItems.map((item) => {
           const isChecked = isItemChecked(item.id);
           
           return (
@@ -87,13 +120,13 @@ export const Checklist: React.FC<ChecklistProps> = ({
                   : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
               }`}
             >
-              <label className="flex items-start cursor-pointer">
-                <div className="flex items-center h-5">
+              <label className="flex items-start cursor-pointer min-h-touch py-1">
+                <div className="flex items-center h-6 pt-0.5">
                   <input
                     type="checkbox"
                     checked={isChecked}
                     onChange={() => handleItemToggle(item.id)}
-                    className={`w-4 h-4 rounded border-gray-300 focus:ring-2 focus:ring-offset-2 ${
+                    className={`w-5 h-5 rounded border-gray-300 focus:ring-2 focus:ring-offset-2 ${
                       item.critical
                         ? 'text-red-600 focus:ring-red-500'
                         : 'text-blue-600 focus:ring-blue-500'
@@ -102,7 +135,7 @@ export const Checklist: React.FC<ChecklistProps> = ({
                 </div>
                 
                 <div className="ml-3 flex-1">
-                  <div className="flex items-center">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`text-sm font-medium ${
                         isChecked
@@ -116,7 +149,7 @@ export const Checklist: React.FC<ChecklistProps> = ({
                     </span>
                     
                     {item.critical && (
-                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-800">
                         Critical
                       </span>
                     )}
@@ -142,11 +175,11 @@ export const Checklist: React.FC<ChecklistProps> = ({
         })}
       </div>
 
-      {items.length > 0 && (
+      {validItems.length > 0 && (
         <div className="mt-4 pt-4 border-t border-gray-200">
           <div className="flex justify-between items-center text-sm text-gray-600">
             <span>
-              {checkedItems.size} of {items.length} items checked
+              {checkedItems.size} of {validItems.length} items checked
             </span>
             
             {hasCriticalItems && checkedCriticalItems.length > 0 && (
@@ -156,7 +189,7 @@ export const Checklist: React.FC<ChecklistProps> = ({
             )}
           </div>
           
-          {checkedItems.size === items.length && (
+          {checkedItems.size === validItems.length && (
             <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm text-green-700">
               ✓ All items completed
             </div>
@@ -165,5 +198,33 @@ export const Checklist: React.FC<ChecklistProps> = ({
       )}
     </div>
   );
-};
+}
+
+// Export the component wrapped with error boundary
+export const Checklist = withErrorBoundary(ChecklistComponent, {
+  componentName: 'Checklist',
+  fallback: (error, reset) => (
+    <div className="bg-white border border-red-200 rounded-lg p-6 shadow-sm">
+      <div className="flex items-start space-x-3">
+        <div className="flex-shrink-0">
+          <svg className="h-6 w-6 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-lg font-medium text-red-800">Checklist Error</h3>
+          <p className="mt-2 text-sm text-red-700">
+            {error.message || 'An error occurred while rendering the checklist.'}
+          </p>
+          <button
+            onClick={reset}
+            className="mt-3 px-4 py-2 bg-red-100 text-red-700 text-sm font-medium rounded-md hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    </div>
+  ),
+});
 

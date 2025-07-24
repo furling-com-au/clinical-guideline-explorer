@@ -99,7 +99,132 @@ export function scrollToElement(elementId: string, offset: number = 80): void {
   const element = document.getElementById(elementId);
   if (element) {
     const elementPosition = element.getBoundingClientRect().top;
-    const offsetPosition = elementPosition + window.pageYOffset - offset;
+    const scrollPosition = getWindowScrollPosition();
+    const offsetPosition = elementPosition + scrollPosition.y - offset;
+
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth'
+    });
+  }
+}
+/**
+
+ * Determines if the current environment is a mobile device
+ */
+export function isMobileDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  
+  return (
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    ) ||
+    (window.innerWidth <= 768)
+  );
+}
+
+/**
+ * Adds touch-friendly event listeners to an element
+ */
+export function addTouchHandlers(
+  element: HTMLElement,
+  handlers: {
+    onTap?: (e: TouchEvent | MouseEvent) => void;
+    onSwipe?: (direction: 'left' | 'right' | 'up' | 'down', distance: number) => void;
+  }
+): () => void {
+  if (typeof window === 'undefined') return () => {};
+  
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  const MIN_SWIPE_DISTANCE = 50;
+  const MAX_TAP_DURATION = 200;
+  const MAX_TAP_MOVEMENT = 10;
+  
+  function handleTouchStart(e: TouchEvent) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+  }
+  
+  function handleTouchEnd(e: TouchEvent) {
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const endTime = Date.now();
+    const deltaX = endX - startX;
+    const deltaY = endY - startY;
+    const duration = endTime - startTime;
+    
+    // Handle tap
+    if (
+      duration < MAX_TAP_DURATION &&
+      Math.abs(deltaX) < MAX_TAP_MOVEMENT &&
+      Math.abs(deltaY) < MAX_TAP_MOVEMENT &&
+      handlers.onTap
+    ) {
+      handlers.onTap(e);
+      return;
+    }
+    
+    // Handle swipe
+    if (handlers.onSwipe) {
+      if (Math.abs(deltaX) >= MIN_SWIPE_DISTANCE || Math.abs(deltaY) >= MIN_SWIPE_DISTANCE) {
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          // Horizontal swipe
+          handlers.onSwipe(deltaX > 0 ? 'right' : 'left', Math.abs(deltaX));
+        } else {
+          // Vertical swipe
+          handlers.onSwipe(deltaY > 0 ? 'down' : 'up', Math.abs(deltaY));
+        }
+      }
+    }
+  }
+  
+  function handleClick(e: MouseEvent) {
+    if (handlers.onTap) {
+      handlers.onTap(e);
+    }
+  }
+  
+  // Add event listeners
+  element.addEventListener('touchstart', handleTouchStart as EventListener);
+  element.addEventListener('touchend', handleTouchEnd as EventListener);
+  
+  // For non-touch devices
+  if (!('ontouchstart' in window)) {
+    element.addEventListener('click', handleClick);
+  }
+  
+  // Return cleanup function
+  return () => {
+    element.removeEventListener('touchstart', handleTouchStart as EventListener);
+    element.removeEventListener('touchend', handleTouchEnd as EventListener);
+    element.removeEventListener('click', handleClick);
+  };
+}
+
+/**
+ * Fix for deprecated pageYOffset - get window scroll position
+ */
+export function getWindowScrollPosition(): { x: number; y: number } {
+  if (typeof window === 'undefined') return { x: 0, y: 0 };
+  
+  return {
+    x: window.scrollX || document.documentElement.scrollLeft,
+    y: window.scrollY || document.documentElement.scrollTop
+  };
+}
+
+/**
+ * Update scrollToElement to use the non-deprecated method
+ */
+export function scrollToElementFixed(elementId: string, offset: number = 80): void {
+  const element = document.getElementById(elementId);
+  if (element) {
+    const elementPosition = element.getBoundingClientRect().top;
+    const scrollPosition = getWindowScrollPosition();
+    const offsetPosition = elementPosition + scrollPosition.y - offset;
 
     window.scrollTo({
       top: offsetPosition,

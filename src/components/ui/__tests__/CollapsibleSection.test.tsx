@@ -68,7 +68,7 @@ describe('CollapsibleSection', () => {
     render(<CollapsibleSection {...defaultProps} />);
     
     const button = screen.getByRole('button');
-    expect(button).toHaveClass('min-h-[44px]'); // 44px minimum touch target
+    expect(button).toHaveClass('min-h-touch'); // Minimum touch target height
   });
 
   it('applies custom className', () => {
