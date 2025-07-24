@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Log the error to an error reporting service
     console.error('ErrorBoundary caught an error:', error, errorInfo);
-    
+
     // Call the onError callback if provided
     if (this.props.onError) {
       this.props.onError(error, errorInfo);
@@ -74,7 +74,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </svg>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-red-800">
+              <h3 className="text-sm text-red-800 font-semibold">
                 {componentName ? `${componentName} Error` : 'Component Error'}
               </h3>
               <p className="mt-1 text-sm text-red-700">
@@ -104,7 +104,7 @@ export function withErrorBoundary<P extends object>(
   options: Omit<ErrorBoundaryProps, 'children'> = {}
 ): React.FC<P> {
   const displayName = Component.displayName || Component.name || 'Component';
-  
+
   const ComponentWithErrorBoundary: React.FC<P> = (props) => {
     return (
       <ErrorBoundary {...options} componentName={options.componentName || displayName}>
@@ -112,8 +112,8 @@ export function withErrorBoundary<P extends object>(
       </ErrorBoundary>
     );
   };
-  
+
   ComponentWithErrorBoundary.displayName = `withErrorBoundary(${displayName})`;
-  
+
   return ComponentWithErrorBoundary;
 }

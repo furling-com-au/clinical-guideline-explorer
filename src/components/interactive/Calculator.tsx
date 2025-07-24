@@ -24,7 +24,8 @@ export interface CalculatorResult {
 export interface CalculatorProps {
   title: string;
   fields: CalculatorField[];
-  onCalculate: (values: Record<string, number>) => CalculatorResult;
+  onCalculate?: (values: Record<string, number>) => CalculatorResult;
+  calculationLogic?: string;
   className?: string;
 }
 
@@ -37,6 +38,7 @@ function CalculatorComponent({
   title,
   fields,
   onCalculate,
+  calculationLogic,
   className = ''
 }: CalculatorProps): React.ReactElement {
   const [values, setValues] = useState<Record<string, number>>({});
@@ -123,6 +125,79 @@ function CalculatorComponent({
     setErrors(prev => prev.filter(error => error.field !== fieldName));
   }, []);
 
+  const calculatePediatricFeverRisk = useCallback((values: Record<string, number>): CalculatorResult => {
+    let score = 0;
+    
+    // Age score
+    score += values.age || 0;
+    
+    // Appearance score
+    score += values.appearance || 0;
+    
+    // Temperature score
+    if (values.temperature >= 40) {
+      score += 2;
+    } else if (values.temperature >= 39) {
+      score += 1;
+    }
+    
+    // Duration score
+    if (values.duration >= 5) {
+      score += 1;
+    }
+    
+    // Comorbidities score
+    score += values.comorbidities || 0;
+    
+    // Determine risk category and recommendations
+    let category = "";
+    let interpretation = "";
+    let recommendations: string[] = [];
+    
+    if (score >= 7) {
+      category = "High Risk";
+      interpretation = "High risk of serious bacterial infection";
+      recommendations = [
+        "Full septic workup recommended",
+        "Consider empirical antibiotics",
+        "Hospital admission advised",
+        "Close monitoring required"
+      ];
+    } else if (score >= 4) {
+      category = "Moderate Risk";
+      interpretation = "Moderate risk of serious bacterial infection";
+      recommendations = [
+        "Targeted investigations based on clinical assessment",
+        "Consider observation period",
+        "Low threshold for admission",
+        "Close follow-up if discharged"
+      ];
+    } else {
+      category = "Low Risk";
+      interpretation = "Low risk of serious bacterial infection";
+      recommendations = [
+        "Clinical assessment may be sufficient",
+        "Consider targeted investigations if indicated",
+        "Outpatient management appropriate with safety net advice",
+        "Follow-up as needed"
+      ];
+    }
+    
+    return {
+      value: score,
+      category,
+      interpretation,
+      recommendations
+    };
+  }, []);
+
+  const getCalculationFunction = useCallback((logicType: string | undefined) => {
+    if (logicType === 'age-based-risk') {
+      return calculatePediatricFeverRisk;
+    }
+    return onCalculate;
+  }, [onCalculate, calculatePediatricFeverRisk]);
+
   const handleCalculate = useCallback(() => {
     const validationErrors = validateAllFields();
     
@@ -133,7 +208,13 @@ function CalculatorComponent({
     }
 
     try {
-      const calculationResult = onCalculate(values);
+      const calculationFn = getCalculationFunction(calculationLogic);
+      
+      if (!calculationFn) {
+        throw new Error('No calculation function available');
+      }
+      
+      const calculationResult = calculationFn(values);
       setResult(calculationResult);
       setErrors([]);
     } catch (error) {
@@ -146,7 +227,7 @@ function CalculatorComponent({
       }]);
       setResult(null);
     }
-  }, [values, validateAllFields, onCalculate]);
+  }, [values, validateAllFields, getCalculationFunction, calculationLogic]);
 
   const getFieldError = useCallback((
     fieldName: string

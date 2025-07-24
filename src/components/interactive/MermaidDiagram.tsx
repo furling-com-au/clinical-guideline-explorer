@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import mermaid from 'mermaid';
 import { withErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { DiagramSkeleton } from '@/components/ui/Skeleton';
 
@@ -11,108 +10,49 @@ interface MermaidDiagramProps {
   id?: string;
 }
 
-function MermaidDiagramComponent({ chart, className = '', id }: MermaidDiagramProps): React.ReactElement {
-  const elementRef = useRef<HTMLDivElement>(null);
+function MermaidDiagramComponent({ chart, className = '' }: MermaidDiagramProps): React.ReactElement {
+  const [isClient, setIsClient] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(() => chart.trim() !== '');
-  const [diagramId] = useState(() => id || `mermaid-${Math.random().toString(36).substring(2, 11)}`);
 
+  // Set isClient to true when component mounts on client
   useEffect(() => {
-    // Initialize mermaid with responsive configuration
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'default',
-      themeVariables: {
-        fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif',
-        fontSize: '14px',
-      },
-      flowchart: {
-        useMaxWidth: true,
-        htmlLabels: true,
-      },
-      sequence: {
-        useMaxWidth: true,
-      },
-      gantt: {
-        useMaxWidth: true,
-      },
-      journey: {
-        useMaxWidth: true,
-      },
-      timeline: {
-        useMaxWidth: true,
-      },
-      gitGraph: {
-        useMaxWidth: true,
-      },
-      c4: {
-        useMaxWidth: true,
-      },
-      sankey: {
-        useMaxWidth: true,
-      },
-      xyChart: {
-        useMaxWidth: true,
-      },
-      requirement: {
-        useMaxWidth: true,
-      },
-    });
+    setIsClient(true);
+    setIsLoading(false);
   }, []);
 
+  // Initialize mermaid when component mounts
   useEffect(() => {
-    const renderDiagram = async (): Promise<void> => {
-      // Handle empty chart immediately
-      if (!chart.trim()) {
-        setIsLoading(false);
-        setError(null);
-        return;
-      }
+    if (!isClient || !chart.trim()) return;
 
-      if (!elementRef.current) {
-        return;
-      }
-
+    // Import mermaid on the client side
+    import('mermaid').then((mermaid) => {
       try {
-        setError(null);
-        setIsLoading(true);
-
-        // Clear previous content
-        elementRef.current.innerHTML = '';
-
-        // Validate and render the diagram
-        const { svg } = await mermaid.render(diagramId, chart);
+        mermaid.default.initialize({
+          startOnLoad: true,
+          theme: 'default',
+          securityLevel: 'loose',
+        });
         
-        if (elementRef.current) {
-          elementRef.current.innerHTML = svg;
-          
-          // Make the SVG responsive
-          const svgElement = elementRef.current.querySelector('svg');
-          if (svgElement) {
-            svgElement.style.maxWidth = '100%';
-            svgElement.style.height = 'auto';
-            svgElement.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-            
-            // Add responsive classes for mobile optimization
-            svgElement.classList.add('w-full', 'h-auto');
-          }
+        // Process the diagram
+        try {
+          mermaid.default.contentLoaded();
+        } catch (renderError) {
+          console.error('Error processing diagram:', renderError);
+          setError(
+            renderError instanceof Error 
+              ? `Diagram syntax error: ${renderError.message}` 
+              : 'Failed to render diagram. Please check the syntax.'
+          );
         }
-      } catch (err) {
-        console.error('Mermaid rendering error:', err);
-        setError(
-          err instanceof Error 
-            ? `Diagram syntax error: ${err.message}` 
-            : 'Failed to render diagram. Please check the syntax.'
-        );
-      } finally {
-        setIsLoading(false);
+      } catch (error) {
+        console.error('Error initializing Mermaid:', error);
+        setError('Failed to initialize diagram renderer');
       }
-    };
+    });
+  }, [chart, isClient]);
 
-    renderDiagram();
-  }, [chart, diagramId]);
-
-  if (isLoading) {
+  if (isClient && isLoading) {
     return <DiagramSkeleton className={className} />;
   }
 
@@ -152,7 +92,7 @@ function MermaidDiagramComponent({ chart, className = '', id }: MermaidDiagramPr
 
   return (
     <div 
-      className={`mermaid-container overflow-x-auto rounded-lg border border-gray-200 p-2 sm:p-4 bg-white ${className}`}
+      className={`overflow-x-auto rounded-lg border border-gray-200 p-2 sm:p-4 bg-white ${className}`}
       style={{
         // Ensure proper scrolling on mobile for wide diagrams
         WebkitOverflowScrolling: 'touch',
@@ -160,12 +100,12 @@ function MermaidDiagramComponent({ chart, className = '', id }: MermaidDiagramPr
         msOverflowStyle: 'none',
       }}
     >
-      <div 
-        ref={elementRef} 
-        className="mermaid-diagram min-w-0 flex justify-center"
-        role="img"
-        aria-label="Flowchart diagram"
-      />
+      <pre 
+        className="mermaid"
+        suppressHydrationWarning
+      >
+        {chart}
+      </pre>
       
       {/* Mobile hint for scrollable diagrams */}
       <div className="mt-2 text-center text-xs text-gray-500 sm:hidden">

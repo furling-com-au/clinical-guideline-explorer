@@ -2,10 +2,11 @@ import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { getGuidelineBySlug, getAllGuidelines } from '@/lib/guidelines';
 import { GuidelineLayout } from '@/components/layout/GuidelineLayout';
-import { Calculator, Checklist, DecisionTree, MermaidDiagram } from '@/components/interactive';
+import { Calculator, Checklist, DecisionTree, MermaidDiagram, MermaidDiagramInline, MermaidInitializer, SimpleMermaidTest } from '@/components/interactive';
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Table } from '@/components/ui/Table';
 
 // MDX components that can be used in guidelines
 const mdxComponents = {
@@ -14,6 +15,9 @@ const mdxComponents = {
   DecisionTree,
   CollapsibleSection,
   MermaidDiagram,
+  MermaidDiagramInline,
+  SimpleMermaidTest,
+  Table,
   // Add custom styling for standard markdown elements
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h1: ({ children, ...props }: any) => (
@@ -134,6 +138,7 @@ function GuidelineContent({ content }: { content: string }) {
         </div>
       }
     >
+      <MermaidInitializer />
       <div className="prose prose-lg max-w-none">
         <MDXRemote
           source={content}

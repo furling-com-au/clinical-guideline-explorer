@@ -55,7 +55,9 @@ describe('Checklist Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(screen.getByText('Emergency Assessment Checklist')).toBeInTheDocument();
@@ -76,7 +78,9 @@ describe('Checklist Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(screen.getByText('Monitor temperature, heart rate, and blood pressure')).toBeInTheDocument();
@@ -96,7 +100,9 @@ describe('Checklist Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       // Should show critical items legend
@@ -119,7 +125,9 @@ describe('Checklist Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(container.firstChild).toHaveClass('custom-class');

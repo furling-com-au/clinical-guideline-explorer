@@ -1,0 +1,117 @@
+/* 
+  This file is used to explicitly reference Tailwind CSS utility classes
+  that are used in the application but might be dynamically generated.
+  
+  Tailwind CSS v4 requires explicit references for dynamic class names.
+*/
+
+@reference {
+  /* Font weights */
+  .font-bold {}
+  .font-semibold {}
+  .font-medium {}
+  .font-normal {}
+  
+  /* Font sizes */
+  .text-3xl {}
+  .text-2xl {}
+  .text-xl {}
+  .text-lg {}
+  .text-base {}
+  .text-sm {}
+  .text-xs {}
+  
+  /* Text colors */
+  .text-gray-900 {}
+  .text-gray-800 {}
+  .text-gray-700 {}
+  .text-gray-600 {}
+  .text-gray-500 {}
+  .text-blue-900 {}
+  .text-blue-800 {}
+  .text-blue-700 {}
+  .text-blue-600 {}
+  .text-red-900 {}
+  .text-red-800 {}
+  .text-red-700 {}
+  .text-red-400 {}
+  
+  /* Background colors */
+  .bg-gray-100 {}
+  .bg-gray-50 {}
+  .bg-blue-100 {}
+  .bg-blue-50 {}
+  .bg-red-100 {}
+  .bg-red-50 {}
+  
+  /* Border colors */
+  .border-gray-300 {}
+  .border-gray-200 {}
+  .border-blue-500 {}
+  .border-blue-200 {}
+  .border-red-500 {}
+  .border-red-200 {}
+  
+  /* Padding */
+  .p-4 {}
+  .px-3 {}
+  .py-1 {}
+  .px-6 {}
+  .py-3 {}
+  .py-4 {}
+  .py-2 {}
+  .pl-4 {}
+  
+  /* Margin */
+  .mt-1 {}
+  .mt-2 {}
+  .mb-4 {}
+  .mb-6 {}
+  .mb-3 {}
+  .mb-2 {}
+  .mb-1 {}
+  .mt-8 {}
+  .mt-6 {}
+  .mt-4 {}
+  
+  /* Flex */
+  .flex {}
+  .flex-shrink-0 {}
+  .items-start {}
+  .space-x-2 {}
+  
+  /* Sizing */
+  .h-5 {}
+  .w-5 {}
+  
+  /* Border radius */
+  .rounded-lg {}
+  .rounded-md {}
+  .rounded {}
+  .rounded-full {}
+  
+  /* Focus */
+  .focus\:outline-none {}
+  .focus\:ring-2 {}
+  .focus\:ring-offset-2 {}
+  .focus\:ring-red-500 {}
+  
+  /* Hover */
+  .hover\:bg-red-200 {}
+  
+  /* Other */
+  .border {}
+  .space-y-2 {}
+  .leading-relaxed {}
+  .list-disc {}
+  .list-inside {}
+  .list-decimal {}
+  .italic {}
+  .min-w-full {}
+  .divide-y {}
+  .divide-gray-200 {}
+  .tracking-wider {}
+  .whitespace-nowrap {}
+  .uppercase {}
+  .overflow-x-auto {}
+}

@@ -79,7 +79,9 @@ describe('DecisionTree Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(screen.getByText('Is the patient conscious?')).toBeInTheDocument();
@@ -98,7 +100,9 @@ describe('DecisionTree Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(screen.getByText('Step 1')).toBeInTheDocument();
@@ -116,7 +120,9 @@ describe('DecisionTree Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(container.firstChild).toHaveClass('custom-class');
@@ -133,7 +139,9 @@ describe('DecisionTree Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(screen.getByTestId('decision-tree-skeleton')).toBeInTheDocument();
@@ -151,7 +159,9 @@ describe('DecisionTree Component', () => {
     );
 
     // Fast-forward through loading state
-    jest.advanceTimersByTime(300);
+    await waitFor(() => {
+      jest.advanceTimersByTime(300);
+    });
     
     await waitFor(() => {
       expect(container.firstChild).toHaveClass('custom-class');

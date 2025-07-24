@@ -221,7 +221,7 @@ export function ChecklistSkeleton({ className }: { className?: string }): React.
 /**
  * Skeleton for a decision tree component
  */
-export function DecisionTreeSkeleton({ className }: { className?: string }): JSX.Element {
+export function DecisionTreeSkeleton({ className }: { className?: string }): React.ReactElement {
   return (
     <div data-testid="decision-tree-skeleton" className={cn('p-4 border rounded-lg bg-white', className)}>
       <Skeleton variant="text" className="h-6 w-1/3 mb-4" />

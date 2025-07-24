@@ -1,16 +1,6 @@
 import React from 'react';
-import { render } from '@testing-library/react';
-import mermaid from 'mermaid';
+import { render, screen } from '@testing-library/react';
 import { MermaidDiagram } from '../MermaidDiagram';
-
-// Mock mermaid
-jest.mock('mermaid', () => ({
-  initialize: jest.fn(),
-  render: jest.fn().mockResolvedValue({
-    svg: '<svg><g><text>Test Diagram</text></g></svg>',
-  }),
-}));
-const mockMermaid = mermaid as jest.Mocked<typeof mermaid>;
 
 describe('MermaidDiagram', () => {
   beforeEach(() => {
@@ -23,10 +13,12 @@ describe('MermaidDiagram', () => {
     }).not.toThrow();
   });
 
-  it('initializes mermaid when component mounts', () => {
+  it('renders diagram content when chart is provided', () => {
     render(<MermaidDiagram chart="graph TD; A-->B" />);
     
-    expect(mockMermaid.initialize).toHaveBeenCalled();
+    // Should render the mermaid pre element with the chart content
+    expect(screen.getByText('graph TD; A-->B')).toBeInTheDocument();
+    expect(screen.getByText('Swipe horizontally to view full diagram')).toBeInTheDocument();
   });
 
   it('applies custom className when provided', () => {
@@ -36,18 +28,28 @@ describe('MermaidDiagram', () => {
     expect(container.querySelector('.custom-test-class')).toBeTruthy();
   });
 
-  it('does not call render for empty charts', () => {
+  it('renders empty state for empty charts', () => {
     render(<MermaidDiagram chart="" />);
     
-    // Should not attempt to render empty charts
-    expect(mockMermaid.render).not.toHaveBeenCalled();
+    expect(screen.getByText('No diagram content provided')).toBeInTheDocument();
   });
 
-  it('accepts custom id prop', () => {
+  it('accepts custom id prop without error', () => {
     const customId = 'test-diagram-id';
-    render(<MermaidDiagram chart="graph TD; A-->B" id={customId} />);
+    expect(() => {
+      render(<MermaidDiagram chart="graph TD; A-->B" id={customId} />);
+    }).not.toThrow();
+  });
+
+  it('renders chart content in pre element', () => {
+    const chartContent = 'graph TD; A-->B';
+    render(<MermaidDiagram chart={chartContent} />);
     
-    // Component should accept the id prop without error
-    expect(mockMermaid.initialize).toHaveBeenCalled();
+    // Should find the chart content in the pre element
+    expect(screen.getByText(chartContent)).toBeInTheDocument();
+    
+    // Should have the mermaid class
+    const preElement = screen.getByText(chartContent);
+    expect(preElement).toHaveClass('mermaid');
   });
 });

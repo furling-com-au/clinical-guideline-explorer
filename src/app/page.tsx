@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import { 
-  getAllGuidelines, 
+import {
+  getAllGuidelines,
   getGuidelineTags,
   getGuidelineStats
 } from '@/lib/guidelines';
@@ -34,7 +34,7 @@ async function StatsSection() {
   try {
     const stats = await getGuidelineStats();
     const allGuidelines = await getAllGuidelines();
-    
+
     return (
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
@@ -52,8 +52,8 @@ async function StatsSection() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-center">
           <p className="text-sm text-gray-500">Last Updated</p>
           <p className="text-2xl font-bold text-blue-600">
-            {allGuidelines.length > 0 
-              ? new Date(allGuidelines[0].lastUpdated).toLocaleDateString() 
+            {allGuidelines.length > 0
+              ? new Date(allGuidelines[0].lastUpdated).toLocaleDateString()
               : 'N/A'}
           </p>
         </div>
@@ -90,7 +90,7 @@ async function SearchSection() {
   try {
     const allGuidelines = await getAllGuidelines();
     const allTags = await getGuidelineTags();
-    
+
     return (
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
         <ErrorBoundary
@@ -119,11 +119,18 @@ export default function Home() {
       {/* Header Section */}
       <div className="text-center">
         <h1 className="text-[1.875rem] sm:text-[2.25rem] font-bold text-gray-900 mb-4">
-          Clinical Guidelines Explorer
+          Proof of Concept - Clinical Guidelines Explorer
+          
         </h1>
+        <h2 className="text-[1.25rem] sm:text-[1.5rem] font-bold text-gray-900 mb-4">
+          DO NOT USE THIS FOR CLINICAL DECISION MAKING - STILL IN DEVELOPMENT
+        </h2>
+        
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          Interactive clinical guidelines for healthcare professionals. 
-          Access SA Health PPGs with calculators, decision trees, and mobile-optimized interfaces.
+          
+
+          Interactive clinical guidelines for healthcare professionals.
+          Access PPGs with calculators, decision trees, and mobile-optimized interfaces.
         </p>
       </div>
 
@@ -145,8 +152,8 @@ export default function Home() {
           About This Application
         </h3>
         <p className="text-blue-800 text-sm">
-          This application transforms static clinical guidelines into interactive, 
-          mobile-friendly experiences. Features include risk calculators, decision trees, 
+          This application transforms static clinical guidelines into interactive,
+          mobile-friendly experiences. Features include risk calculators, decision trees,
           and collapsible content sections designed for healthcare professionals.
         </p>
       </div>

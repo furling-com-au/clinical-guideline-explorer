@@ -62,14 +62,16 @@ describe('Home Page', () => {
   });
 
   it('renders the home page with correct title and description', async () => {
-    render(await Home());
+    const HomeComponent = await Home();
+    render(HomeComponent);
     
-    expect(screen.getByText('Clinical Guidelines Explorer')).toBeInTheDocument();
+    expect(screen.getByText('Proof of Concept - Clinical Guidelines Explorer')).toBeInTheDocument();
     expect(screen.getByText(/Interactive clinical guidelines for healthcare professionals/)).toBeInTheDocument();
   });
 
   it('renders the stats section', async () => {
-    render(await Home());
+    const HomeComponent = await Home();
+    render(HomeComponent);
     
     // Check that the stats grid exists
     const statsGrid = screen.getByText('About This Application');
@@ -77,14 +79,8 @@ describe('Home Page', () => {
   });
 
   it('renders the about section', async () => {
-    render(await Home());
-    
-    expect(screen.getByText('About This Application')).toBeInTheDocument();
-    expect(screen.getByText(/This application transforms static clinical guidelines/)).toBeInTheDocument();
-  });
-
-  it('renders the about section', async () => {
-    render(await Home());
+    const HomeComponent = await Home();
+    render(HomeComponent);
     
     expect(screen.getByText('About This Application')).toBeInTheDocument();
     expect(screen.getByText(/This application transforms static clinical guidelines/)).toBeInTheDocument();

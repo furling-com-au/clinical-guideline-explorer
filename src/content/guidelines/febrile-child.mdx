@@ -105,7 +105,7 @@ Fever is one of the most common presenting complaints in pediatric emergency dep
 - Consider urinary tract infection in this age group
 - Assess for signs of serious bacterial infection
 
-#### Older Children (&gt;3 years)
+#### Older Children (greater than 3 years)
 - Clinical assessment usually sufficient
 - Focus on identifying source of infection
 - Consider complications of common infections
@@ -166,71 +166,7 @@ Fever is one of the most common presenting complaints in pediatric emergency dep
       required: true
     }
   ]}
-  onCalculate={(values) => {
-    let score = 0;
-    
-    // Age score
-    score += values.age;
-    
-    // Appearance score
-    score += values.appearance;
-    
-    // Temperature score
-    if (values.temperature >= 40) {
-      score += 2;
-    } else if (values.temperature >= 39) {
-      score += 1;
-    }
-    
-    // Duration score
-    if (values.duration >= 5) {
-      score += 1;
-    }
-    
-    // Comorbidities score
-    score += values.comorbidities;
-    
-    // Determine risk category and recommendations
-    let category = "";
-    let interpretation = "";
-    let recommendations = [];
-    
-    if (score >= 7) {
-      category = "High Risk";
-      interpretation = "High risk of serious bacterial infection";
-      recommendations = [
-        "Full septic workup recommended",
-        "Consider empirical antibiotics",
-        "Hospital admission advised",
-        "Close monitoring required"
-      ];
-    } else if (score >= 4) {
-      category = "Moderate Risk";
-      interpretation = "Moderate risk of serious bacterial infection";
-      recommendations = [
-        "Targeted investigations based on clinical assessment",
-        "Consider observation period",
-        "Low threshold for admission",
-        "Close follow-up if discharged"
-      ];
-    } else {
-      category = "Low Risk";
-      interpretation = "Low risk of serious bacterial infection";
-      recommendations = [
-        "Clinical assessment may be sufficient",
-        "Consider targeted investigations if indicated",
-        "Outpatient management appropriate with safety net advice",
-        "Follow-up as needed"
-      ];
-    }
-    
-    return {
-      value: score,
-      category,
-      interpretation,
-      recommendations
-    };
-  }}
+  calculationLogic="age-based-risk"
 />
 
 ### Management Decision Pathway
@@ -249,7 +185,7 @@ Fever is one of the most common presenting complaints in pediatric emergency dep
     },
     {
       id: "neonate-fever",
-      question: "Does the neonate have a temperature ≥38°C?",
+      question: "Does the neonate have a temperature of 38°C or higher?",
       options: [
         { id: "neonate-yes", label: "Yes", result: "Full septic workup and empirical antibiotics required. Admit to hospital." },
         { id: "neonate-no", label: "No", nextNodeId: "appearance" }
@@ -312,33 +248,25 @@ Fever is one of the most common presenting complaints in pediatric emergency dep
 
 ### Febrile Child Assessment Flowchart
 
-<MermaidDiagram
-  chart={`
-flowchart TD
+<MermaidDiagramInline
+  code={`graph TD
     A[Febrile Child] --> B{Age?}
-    B -->|0-28 days| C[Full septic workup\nEmpirical antibiotics\nAdmit]
-    B -->|29d-3m| D{Appears toxic\nor has red flags?}
-    B -->|>3 months| E{Appears toxic?}
-    
+    B -->|0-28 days| C[Full septic workup]
+    B -->|29d-3m| D{Toxic or red flags?}
+    B -->|Over 3 months| E{Toxic?}
     D -->|Yes| C
-    D -->|No| F{Meets low-risk\ncriteria?}
-    
-    F -->|Yes| G[Consider outpatient\nmanagement with\nclose follow-up]
-    F -->|No| H[Admit for observation\nConsider antibiotics]
-    
+    D -->|No| F{Low-risk criteria?}
+    F -->|Yes| G[Outpatient management]
+    F -->|No| H[Admit for observation]
     E -->|Yes| C
-    E -->|No| I{Identifiable\nsource?}
-    
-    I -->|Yes| J[Targeted treatment\nbased on source]
-    I -->|No| K{Risk factors for\nserious infection?}
-    
-    K -->|Yes| L[Consider investigations\nLow threshold for\nantibiotics/admission]
-    K -->|No| M[Symptomatic management\nSafety net advice\nFollow-up as needed]
-    
+    E -->|No| I{Source identified?}
+    I -->|Yes| J[Targeted treatment]
+    I -->|No| K{Risk factors?}
+    K -->|Yes| L[Consider antibiotics]
+    K -->|No| M[Symptomatic management]
     style C fill:#ffcccc
     style H fill:#ffffcc
-    style L fill:#ffffcc
-  `}
+    style L fill:#ffffcc`}
 />
 
 ## Investigation Guidelines
@@ -346,7 +274,7 @@ flowchart TD
 <CollapsibleSection title="Routine Investigations">
   Consider the following based on clinical assessment:
 
-  - **Urinalysis and culture**: For all febrile children &lt;2 years without obvious source
+  - **Urinalysis and culture**: For all febrile children less than 2 years without obvious source
   - **Blood cultures**: For toxic-appearing children or those at high risk
   - **Full blood count**: If bacterial infection suspected
   - **C-reactive protein**: May help differentiate bacterial from viral infections
@@ -376,21 +304,26 @@ flowchart TD
   - Alternating paracetamol and ibuprofen may be considered for comfort
 </CollapsibleSection>
 
+
 <CollapsibleSection title="Antibiotic Therapy">
-  Consider empirical antibiotics for:
-  - Neonates with fever
-  - Toxic-appearing children
-  - High-risk patients with suspected bacterial infection
-  - Specific infections (UTI, pneumonia, etc.)
+Consider empirical antibiotics for:
+- Neonates with fever
+- Toxic-appearing children
+- High-risk patients with suspected bacterial infection
+- Specific infections (UTI, pneumonia, etc.)
   
-  **Common Empirical Regimens:**
-  
-  | Age Group | First-line Therapy | Alternative |
-  |-----------|-------------------|------------|
-  | 0-28 days | Ampicillin + Gentamicin | Cefotaxime + Ampicillin |
-  | 1-3 months | Ceftriaxone | Ampicillin + Gentamicin |
-  | >3 months | Based on suspected source | Consider local resistance patterns |
+**Common Empirical Regimens:**
+
+<Table 
+  headers={["Age Group", "First-line Therapy", "Alternative"]}
+  rows={[
+    ["0-28 days", "Ampicillin + Gentamicin", "Cefotaxime + Ampicillin"],
+    ["1-3 months", "Ceftriaxone", "Ampicillin + Gentamicin"],
+    ["Over 3 months", "Based on suspected source", "Consider local resistance patterns"]
+  ]}
+/>
 </CollapsibleSection>
+
 
 ## Discharge Planning
 
@@ -459,7 +392,7 @@ flowchart TD
   - Provide parental education and reassurance
   
   **Simple Febrile Seizure Criteria:**
-  - Duration <15 minutes
+  - Duration less than 15 minutes
   - Generalized (not focal)
   - No recurrence within 24 hours
   - Complete recovery

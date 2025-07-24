@@ -24,7 +24,7 @@ jest.mock('next-mdx-remote/rsc', () => ({
 // Mock GuidelineLayout
 jest.mock('@/components/layout/GuidelineLayout', () => ({
   __esModule: true,
-  default: ({ children, guideline }: { children: React.ReactNode, guideline: any }) => (
+  GuidelineLayout: ({ children, guideline }: { children: React.ReactNode, guideline: any }) => (
     <div data-testid="guideline-layout" data-guideline-title={guideline.frontmatter.title}>
       {children}
     </div>
@@ -36,7 +36,19 @@ jest.mock('@/components/interactive', () => ({
   Calculator: () => <div>Calculator Mock</div>,
   Checklist: () => <div>Checklist Mock</div>,
   DecisionTree: () => <div>DecisionTree Mock</div>,
-  MermaidDiagram: () => <div>MermaidDiagram Mock</div>
+  MermaidDiagram: () => <div>MermaidDiagram Mock</div>,
+  MermaidDiagramInline: () => <div>MermaidDiagramInline Mock</div>,
+  MermaidInitializer: () => null,
+  SimpleMermaidTest: () => <div>SimpleMermaidTest Mock</div>
+}));
+
+// Mock UI components
+jest.mock('@/components/ui/CollapsibleSection', () => ({
+  CollapsibleSection: ({ children }: { children: React.ReactNode }) => <div>{children}</div>
+}));
+
+jest.mock('@/components/ui/Table', () => ({
+  Table: () => <div>Table Mock</div>
 }));
 
 describe('Guideline Page', () => {
@@ -70,8 +82,9 @@ describe('Guideline Page', () => {
   });
 
   it('renders guideline page with correct content', async () => {
-    const params = Promise.resolve({ slug: 'febrile-child' });
-    render(await GuidelinePage({ params }));
+    const params = { slug: 'febrile-child' };
+    const GuidelinePageComponent = await GuidelinePage({ params: Promise.resolve(params) });
+    render(GuidelinePageComponent);
     
     expect(guidelinesModule.getGuidelineBySlug).toHaveBeenCalledWith('febrile-child');
     expect(screen.getByTestId('guideline-layout')).toHaveAttribute(
@@ -85,8 +98,8 @@ describe('Guideline Page', () => {
     const notFound = require('next/navigation').notFound;
     (guidelinesModule.getGuidelineBySlug as jest.Mock).mockResolvedValue(null);
     
-    const params = Promise.resolve({ slug: 'non-existent' });
-    await GuidelinePage({ params });
+    const params = { slug: 'non-existent' };
+    await GuidelinePage({ params: Promise.resolve(params) });
     
     expect(notFound).toHaveBeenCalled();
   });
@@ -95,8 +108,8 @@ describe('Guideline Page', () => {
     const notFound = require('next/navigation').notFound;
     (guidelinesModule.getGuidelineBySlug as jest.Mock).mockRejectedValue(new Error('Test error'));
     
-    const params = Promise.resolve({ slug: 'febrile-child' });
-    await GuidelinePage({ params });
+    const params = { slug: 'febrile-child' };
+    await GuidelinePage({ params: Promise.resolve(params) });
     
     expect(notFound).toHaveBeenCalled();
   });
@@ -111,8 +124,8 @@ describe('Guideline Page', () => {
   });
 
   it('generates metadata for guideline page', async () => {
-    const params = Promise.resolve({ slug: 'febrile-child' });
-    const metadata = await generateMetadata({ params });
+    const params = { slug: 'febrile-child' };
+    const metadata = await generateMetadata({ params: Promise.resolve(params) });
     
     expect(metadata).toEqual({
       title: 'Febrile Child Assessment and Management | Clinical Guidelines',
@@ -131,8 +144,8 @@ describe('Guideline Page', () => {
   it('generates fallback metadata when guideline is not found', async () => {
     (guidelinesModule.getGuidelineBySlug as jest.Mock).mockResolvedValue(null);
     
-    const params = Promise.resolve({ slug: 'non-existent' });
-    const metadata = await generateMetadata({ params });
+    const params = { slug: 'non-existent' };
+    const metadata = await generateMetadata({ params: Promise.resolve(params) });
     
     expect(metadata).toEqual({
       title: 'Guideline Not Found',
@@ -143,8 +156,8 @@ describe('Guideline Page', () => {
   it('generates fallback metadata when an error occurs', async () => {
     (guidelinesModule.getGuidelineBySlug as jest.Mock).mockRejectedValue(new Error('Test error'));
     
-    const params = Promise.resolve({ slug: 'febrile-child' });
-    const metadata = await generateMetadata({ params });
+    const params = { slug: 'febrile-child' };
+    const metadata = await generateMetadata({ params: Promise.resolve(params) });
     
     expect(metadata).toEqual({
       title: 'Clinical Guidelines',

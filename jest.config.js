@@ -15,6 +15,8 @@ const customJestConfig = {
   ],
   moduleNameMapper: {
     '^@/(.*)': '<rootDir>/src/$1',
+    // Mock mermaid to avoid ES module issues
+    '^mermaid$': '<rootDir>/src/__mocks__/mermaid.js',
   },
   testTimeout: 30000,
 }
