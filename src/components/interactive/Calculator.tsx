@@ -245,8 +245,8 @@ function CalculatorComponent({
   }
 
   return (
-    <div className={`bg-white border border-gray-200 rounded-lg p-6 shadow-sm ${className}`}>
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
+    <div className={`bg-primary-50/30 border border-primary-200 border-dashed rounded-lg p-6 shadow-card ${className}`}>
+      <h3 className="text-lg font-semibold text-surface-900 mb-4">{title}</h3>
       
       <div className="space-y-4">
         {fields.map((field) => {
@@ -256,7 +256,7 @@ function CalculatorComponent({
             <div key={field.name} className="space-y-1">
               <label 
                 htmlFor={field.name}
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-surface-700"
               >
                 {field.label}
                 {field.required && <span className="text-red-500 ml-1">*</span>}
@@ -270,8 +270,8 @@ function CalculatorComponent({
                   max={field.max}
                   value={isNaN(values[field.name]) ? '' : values[field.name]}
                   onChange={(e) => handleInputChange(field.name, e.target.value)}
-                  className={`w-full px-4 py-3 min-h-touch border rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    fieldError ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full px-4 py-3 min-h-touch border rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
+                    fieldError ? 'border-red-300' : 'border-surface-300'
                   }`}
                   placeholder={`Enter ${field.label.toLowerCase()}`}
                 />
@@ -280,8 +280,8 @@ function CalculatorComponent({
                   id={field.name}
                   value={isNaN(values[field.name]) ? '' : values[field.name]}
                   onChange={(e) => handleSelectChange(field.name, e.target.value)}
-                  className={`w-full px-4 py-3 min-h-touch border rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    fieldError ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full px-4 py-3 min-h-touch border rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
+                    fieldError ? 'border-red-300' : 'border-surface-300'
                   }`}
                 >
                   <option value="">Select {field.label.toLowerCase()}</option>
@@ -303,7 +303,7 @@ function CalculatorComponent({
         <button
           onClick={handleCalculate}
           disabled={!canCalculate}
-          className="w-full bg-blue-600 text-white py-3 px-4 min-h-touch rounded-md text-base font-medium hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+          className="w-full bg-primary-600 text-white py-3 px-4 min-h-touch rounded-md text-base font-medium hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:bg-surface-300 disabled:cursor-not-allowed transition-colors"
         >
           Calculate
         </button>
@@ -316,40 +316,50 @@ function CalculatorComponent({
           </div>
         )}
         
-        {result && (
-          <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mt-4">
-            <h4 className="font-semibold text-blue-900 mb-2">Result</h4>
-            <p className="text-lg font-bold text-blue-800 mb-2">
-              Score: {result.value}
-            </p>
-            
-            {result.category && (
-              <p className="text-sm text-blue-700 mb-2">
-                <span className="font-medium">Category:</span> {result.category}
+        {result && (() => {
+          const isHigh = result.category?.toLowerCase().includes('high');
+          const isMod = result.category?.toLowerCase().includes('moderate');
+          const severityBg = isHigh ? 'bg-rose-50' : isMod ? 'bg-amber-50' : 'bg-emerald-50';
+          const severityBorder = isHigh ? 'border-rose-200' : isMod ? 'border-amber-200' : 'border-emerald-200';
+          const severityTitle = isHigh ? 'text-rose-900' : isMod ? 'text-amber-900' : 'text-emerald-900';
+          const severityText = isHigh ? 'text-rose-800' : isMod ? 'text-amber-800' : 'text-emerald-800';
+          const severityMuted = isHigh ? 'text-rose-700' : isMod ? 'text-amber-700' : 'text-emerald-700';
+
+          return (
+            <div className={`${severityBg} border ${severityBorder} rounded-md p-4 mt-4 animate-scale-in`}>
+              <h4 className={`font-semibold ${severityTitle} mb-2`}>Result</h4>
+              <p className={`text-lg font-bold ${severityText} mb-2`}>
+                Score: {result.value}
               </p>
-            )}
-            
-            {result.interpretation && (
-              <p className="text-sm text-blue-700 mb-2">
-                <span className="font-medium">Interpretation:</span> {result.interpretation}
-              </p>
-            )}
-            
-            {result.recommendations && result.recommendations.length > 0 && (
-              <div className="mt-3">
-                <p className="text-sm font-medium text-blue-700 mb-1">Recommendations:</p>
-                <ul className="text-sm text-blue-600 space-y-1">
-                  {result.recommendations.map((rec, index) => (
-                    <li key={index} className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <span>{rec}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
+
+              {result.category && (
+                <p className={`text-sm ${severityMuted} mb-2`}>
+                  <span className="font-medium">Category:</span> {result.category}
+                </p>
+              )}
+
+              {result.interpretation && (
+                <p className={`text-sm ${severityMuted} mb-2`}>
+                  <span className="font-medium">Interpretation:</span> {result.interpretation}
+                </p>
+              )}
+
+              {result.recommendations && result.recommendations.length > 0 && (
+                <div className="mt-3">
+                  <p className={`text-sm font-medium ${severityMuted} mb-1`}>Recommendations:</p>
+                  <ul className={`text-sm ${severityMuted} space-y-1`}>
+                    {result.recommendations.map((rec, index) => (
+                      <li key={index} className="flex items-start">
+                        <span className="mr-2">•</span>
+                        <span>{rec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
@@ -359,21 +369,21 @@ function CalculatorComponent({
 export const Calculator = withErrorBoundary(CalculatorComponent, {
   componentName: 'Calculator',
   fallback: (error, reset) => (
-    <div className="bg-white border border-red-200 rounded-lg p-6 shadow-sm">
+    <div className="bg-white border border-rose-200 rounded-lg p-6 shadow-card">
       <div className="flex items-start space-x-3">
-        <div className="flex-shrink-0">
-          <svg className="h-6 w-6 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+        <div className="flex-shrink-0 w-9 h-9 rounded-md bg-rose-100 flex items-center justify-center">
+          <svg className="h-5 w-5 text-rose-500" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
           </svg>
         </div>
         <div>
-          <h3 className="text-lg font-medium text-red-800">Calculator Error</h3>
-          <p className="mt-2 text-sm text-red-700">
+          <h3 className="text-lg font-medium text-rose-800">Calculator Error</h3>
+          <p className="mt-2 text-sm text-rose-700">
             {error.message || 'An error occurred while rendering the calculator.'}
           </p>
           <button
             onClick={reset}
-            className="mt-3 px-4 py-2 bg-red-100 text-red-700 text-sm font-medium rounded-md hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            className="mt-3 px-4 py-2 bg-rose-100 text-rose-700 text-sm font-medium rounded-md hover:bg-rose-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"
           >
             Try Again
           </button>

@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { 
-  Skeleton, 
-  GuidelineCardSkeleton, 
+import {
+  Skeleton,
+  GuidelineCardSkeleton,
   TableOfContentsSkeleton,
   DiagramSkeleton,
   CalculatorSkeleton,
@@ -15,7 +15,7 @@ describe('Skeleton', () => {
     render(<Skeleton />);
     const skeleton = screen.getByTestId('skeleton');
     expect(skeleton).toBeInTheDocument();
-    expect(skeleton).toHaveClass('bg-gray-200', 'rounded', 'h-4', 'w-full', 'animate-pulse');
+    expect(skeleton).toHaveClass('bg-surface-200', 'rounded', 'h-4', 'w-full', 'animate-pulse');
   });
 
   test('renders with custom className', () => {
@@ -70,7 +70,7 @@ describe('Specialized Skeleton Components', () => {
   test('renders GuidelineCardSkeleton', () => {
     render(<GuidelineCardSkeleton />);
     const container = screen.getByTestId('guideline-card-skeleton');
-    expect(container).toHaveClass('p-4', 'border', 'rounded-lg');
+    expect(container).toHaveClass('p-4', 'border', 'rounded-lg', 'shadow-card');
   });
 
   test('renders TableOfContentsSkeleton', () => {
@@ -82,7 +82,7 @@ describe('Specialized Skeleton Components', () => {
   test('renders DiagramSkeleton', () => {
     render(<DiagramSkeleton />);
     const container = screen.getByTestId('diagram-skeleton');
-    expect(container).toHaveClass('p-4', 'border', 'rounded-lg');
+    expect(container).toHaveClass('p-4', 'border', 'rounded-lg', 'bg-surface-50');
   });
 
   test('renders CalculatorSkeleton', () => {

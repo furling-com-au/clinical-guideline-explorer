@@ -7,13 +7,12 @@ import * as guidelinesModule from '@/lib/guidelines';
 jest.mock('@/lib/guidelines', () => ({
   getAllGuidelines: jest.fn(),
   getGuidelineTags: jest.fn(),
-  getGuidelineStats: jest.fn(),
 }));
 
 // Mock the client components
 jest.mock('@/components/ui/ClientSideSearch', () => ({
   __esModule: true,
-  ClientSideSearch: ({ initialGuidelines, allTags }: any) => (
+  ClientSideSearch: ({ initialGuidelines, allTags }: { initialGuidelines: { slug: string }[]; allTags: string[] }) => (
     <div data-testid="client-side-search">
       Client Side Search with {initialGuidelines.length} guidelines and {allTags.length} tags
     </div>
@@ -44,45 +43,34 @@ describe('Home Page', () => {
 
   const mockTags = ['Pediatrics', 'Emergency', 'Respiratory'];
 
-  const mockStats = {
-    totalGuidelines: 2,
-    categoriesCount: 2,
-    tagsCount: 3,
-    categories: [
-      { name: 'Pediatrics', count: 1 },
-      { name: 'Respiratory', count: 1 },
-    ],
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
     (guidelinesModule.getAllGuidelines as jest.Mock).mockResolvedValue(mockGuidelines);
     (guidelinesModule.getGuidelineTags as jest.Mock).mockResolvedValue(mockTags);
-    (guidelinesModule.getGuidelineStats as jest.Mock).mockResolvedValue(mockStats);
   });
 
   it('renders the home page with correct title and description', async () => {
     const HomeComponent = await Home();
     render(HomeComponent);
-    
-    expect(screen.getByText('Proof of Concept - Clinical Guidelines Explorer')).toBeInTheDocument();
-    expect(screen.getByText(/Interactive clinical guidelines for healthcare professionals/)).toBeInTheDocument();
+
+    expect(screen.getByText(/Learn Clinical Guidelines,/)).toBeInTheDocument();
+    expect(screen.getByText('Interactively')).toBeInTheDocument();
+    expect(screen.getByText(/Practice-ready guidelines with built-in calculators, decision trees/)).toBeInTheDocument();
   });
 
-  it('renders the stats section', async () => {
+  it('renders the development banner', async () => {
     const HomeComponent = await Home();
     render(HomeComponent);
-    
-    // Check that the stats grid exists
-    const statsGrid = screen.getByText('About This Application');
-    expect(statsGrid).toBeInTheDocument();
+
+    expect(screen.getByText(/In development — not for clinical decision making/)).toBeInTheDocument();
   });
 
-  it('renders the about section', async () => {
+  it('renders the feature highlight cards', async () => {
     const HomeComponent = await Home();
     render(HomeComponent);
-    
-    expect(screen.getByText('About This Application')).toBeInTheDocument();
-    expect(screen.getByText(/This application transforms static clinical guidelines/)).toBeInTheDocument();
+
+    expect(screen.getByText('Risk Calculators')).toBeInTheDocument();
+    expect(screen.getByText('Decision Trees')).toBeInTheDocument();
+    expect(screen.getByText('Checklists')).toBeInTheDocument();
   });
 });

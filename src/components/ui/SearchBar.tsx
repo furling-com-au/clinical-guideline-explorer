@@ -20,12 +20,17 @@ export default function SearchBar({
     onSearch(query);
   };
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+    onSearch(e.target.value);
+  };
+
   return (
     <form onSubmit={handleSubmit} className={`relative ${className}`}>
       <div className="relative">
-        <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+        <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
           <svg
-            className="w-4 h-4 text-gray-500"
+            className="w-5 h-5 text-surface-400"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -43,16 +48,10 @@ export default function SearchBar({
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="block w-full p-2 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500"
+          onChange={handleChange}
+          className="block w-full py-3 pl-12 pr-4 text-sm text-surface-900 border border-surface-200 rounded-xl bg-white shadow-inner-subtle focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-shadow placeholder:text-surface-400"
           placeholder={placeholder}
         />
-        <button
-          type="submit"
-          className="absolute right-2 bottom-1.5 top-1.5 px-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300"
-        >
-          Search
-        </button>
       </div>
     </form>
   );

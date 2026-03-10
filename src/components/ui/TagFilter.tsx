@@ -16,34 +16,33 @@ export default function TagFilter({
   className = ''
 }: TagFilterProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  
-  // Show all tags if expanded, otherwise show first 5
+
   const displayTags = isExpanded ? tags : tags.slice(0, 5);
   const hasMoreTags = tags.length > 5;
 
   return (
     <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-700">Filter by Tag</h3>
+        <h3 className="text-sm font-medium text-surface-600">Filter by tag</h3>
         {hasMoreTags && (
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-xs text-blue-600 hover:text-blue-800"
+            className="text-xs text-primary-600 hover:text-primary-700 font-medium"
           >
-            {isExpanded ? 'Show Less' : 'Show All'}
+            {isExpanded ? 'Show less' : 'Show all'}
           </button>
         )}
       </div>
-      
+
       <div className="flex flex-wrap gap-2">
         {displayTags.map((tag) => (
           <button
             key={tag}
             onClick={() => onTagSelect(tag)}
-            className={`px-3 py-1 text-sm rounded-full transition-colors ${
+            className={`px-3 py-1 text-sm rounded-full transition-all active:scale-95 ${
               selectedTags.includes(tag)
-                ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
+                ? 'bg-primary-100 text-primary-800 border border-primary-300 shadow-sm'
+                : 'bg-white text-surface-600 border border-surface-200 hover:border-primary-300 hover:text-primary-700'
             }`}
           >
             {tag}

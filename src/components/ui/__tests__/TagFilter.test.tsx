@@ -13,10 +13,10 @@ describe('TagFilter Component', () => {
 
   it('renders correctly with tags', () => {
     render(
-      <TagFilter 
-        tags={mockTags} 
-        selectedTags={mockSelectedTags} 
-        onTagSelect={mockOnTagSelect} 
+      <TagFilter
+        tags={mockTags}
+        selectedTags={mockSelectedTags}
+        onTagSelect={mockOnTagSelect}
       />
     );
 
@@ -26,26 +26,26 @@ describe('TagFilter Component', () => {
     expect(screen.getByText('General')).toBeInTheDocument();
     expect(screen.getByText('Specialty')).toBeInTheDocument();
     expect(screen.getByText('Cardiology')).toBeInTheDocument();
-    
+
     // The 6th tag should not be visible initially
     expect(screen.queryByText('Neurology')).not.toBeInTheDocument();
-    
-    // Should have a "Show All" button
-    expect(screen.getByText('Show All')).toBeInTheDocument();
+
+    // Should have a "Show all" button
+    expect(screen.getByText('Show all')).toBeInTheDocument();
   });
 
-  it('shows all tags when "Show All" is clicked', () => {
+  it('shows all tags when "Show all" is clicked', () => {
     render(
-      <TagFilter 
-        tags={mockTags} 
-        selectedTags={mockSelectedTags} 
-        onTagSelect={mockOnTagSelect} 
+      <TagFilter
+        tags={mockTags}
+        selectedTags={mockSelectedTags}
+        onTagSelect={mockOnTagSelect}
       />
     );
 
-    // Click "Show All" button
-    fireEvent.click(screen.getByText('Show All'));
-    
+    // Click "Show all" button
+    fireEvent.click(screen.getByText('Show all'));
+
     // Now all tags should be visible
     expect(screen.getByText('Emergency')).toBeInTheDocument();
     expect(screen.getByText('Pediatrics')).toBeInTheDocument();
@@ -53,57 +53,57 @@ describe('TagFilter Component', () => {
     expect(screen.getByText('Specialty')).toBeInTheDocument();
     expect(screen.getByText('Cardiology')).toBeInTheDocument();
     expect(screen.getByText('Neurology')).toBeInTheDocument();
-    
-    // Button should now say "Show Less"
-    expect(screen.getByText('Show Less')).toBeInTheDocument();
+
+    // Button should now say "Show less"
+    expect(screen.getByText('Show less')).toBeInTheDocument();
   });
 
   it('calls onTagSelect when a tag is clicked', () => {
     render(
-      <TagFilter 
-        tags={mockTags} 
-        selectedTags={mockSelectedTags} 
-        onTagSelect={mockOnTagSelect} 
+      <TagFilter
+        tags={mockTags}
+        selectedTags={mockSelectedTags}
+        onTagSelect={mockOnTagSelect}
       />
     );
 
     // Click on a tag
     fireEvent.click(screen.getByText('Emergency'));
-    
+
     // Check if onTagSelect was called with the correct tag
     expect(mockOnTagSelect).toHaveBeenCalledWith('Emergency');
   });
 
   it('applies selected styling to selected tags', () => {
     render(
-      <TagFilter 
-        tags={mockTags} 
-        selectedTags={['Emergency']} 
-        onTagSelect={mockOnTagSelect} 
+      <TagFilter
+        tags={mockTags}
+        selectedTags={['Emergency']}
+        onTagSelect={mockOnTagSelect}
       />
     );
 
     // Get the Emergency tag button
     const emergencyTag = screen.getByText('Emergency');
-    
-    // Check if it has the selected class (contains bg-blue-100)
-    expect(emergencyTag.className).toContain('bg-blue-100');
-    
+
+    // Check if it has the selected class (contains bg-primary-100)
+    expect(emergencyTag.className).toContain('bg-primary-100');
+
     // Other tags should not have the selected class
     const pediatricsTag = screen.getByText('Pediatrics');
-    expect(pediatricsTag.className).not.toContain('bg-blue-100');
+    expect(pediatricsTag.className).not.toContain('bg-primary-100');
   });
 
-  it('does not show "Show All" button when there are 5 or fewer tags', () => {
+  it('does not show "Show all" button when there are 5 or fewer tags', () => {
     render(
-      <TagFilter 
-        tags={mockTags.slice(0, 5)} 
-        selectedTags={mockSelectedTags} 
-        onTagSelect={mockOnTagSelect} 
+      <TagFilter
+        tags={mockTags.slice(0, 5)}
+        selectedTags={mockSelectedTags}
+        onTagSelect={mockOnTagSelect}
       />
     );
 
-    // Should not have a "Show All" button
-    expect(screen.queryByText('Show All')).not.toBeInTheDocument();
+    // Should not have a "Show all" button
+    expect(screen.queryByText('Show all')).not.toBeInTheDocument();
   });
 });

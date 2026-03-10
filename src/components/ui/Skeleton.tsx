@@ -27,7 +27,7 @@ export function Skeleton({
   animation = 'pulse',
 }: SkeletonProps): React.ReactElement {
   // Base styles for all skeletons
-  const baseStyles = 'bg-gray-200 rounded';
+  const baseStyles = 'bg-surface-200 rounded';
   
   // Animation styles
   const animationStyles = {
@@ -117,7 +117,7 @@ export function Skeleton({
  */
 export function GuidelineCardSkeleton({ className }: { className?: string }): React.ReactElement {
   return (
-    <div data-testid="guideline-card-skeleton" className={cn('p-4 border rounded-lg shadow-sm bg-white', className)}>
+    <div data-testid="guideline-card-skeleton" className={cn('p-4 border rounded-lg shadow-card bg-white', className)}>
       <div className="space-y-3">
         <Skeleton variant="text" className="h-6 w-3/4" />
         <Skeleton variant="text" className="h-4 w-full" />
@@ -153,11 +153,11 @@ export function TableOfContentsSkeleton({ className }: { className?: string }): 
  */
 export function DiagramSkeleton({ className }: { className?: string }): React.ReactElement {
   return (
-    <div data-testid="diagram-skeleton" className={cn('p-4 border rounded-lg bg-gray-50', className)}>
+    <div data-testid="diagram-skeleton" className={cn('p-4 border rounded-lg bg-surface-50', className)}>
       <div className="flex items-center justify-center h-64">
         <div className="flex flex-col items-center space-y-2">
           <svg 
-            className="w-10 h-10 text-gray-300" 
+            className="w-10 h-10 text-surface-300" 
             fill="none" 
             stroke="currentColor" 
             viewBox="0 0 24 24" 

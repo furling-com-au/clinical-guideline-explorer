@@ -17,7 +17,6 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        // Find the first visible heading
         const visibleEntry = entries.find(entry => entry.isIntersecting);
         if (visibleEntry) {
           setActiveId(visibleEntry.target.id);
@@ -29,8 +28,7 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
       }
     );
 
-    // Observe all headings
-    const headingElements = items.flatMap(item => 
+    const headingElements = items.flatMap(item =>
       getAllHeadingIds(item)
     ).map(id => document.getElementById(id)).filter(Boolean);
 
@@ -48,20 +46,17 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
   const handleClick = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
-      // Add offset for fixed header
       const headerOffset = 80;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      
+
       window.scrollTo({
         top: offsetPosition,
         behavior: 'smooth'
       });
-      
-      // Update URL hash without triggering scroll
+
       window.history.replaceState(null, '', `#${id}`);
-      
-      // Close mobile TOC after selection
+
       if (mobile) {
         setIsVisible(false);
       }
@@ -72,20 +67,20 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
     setIsVisible(!isVisible);
   };
 
-  if (!items.length) return <></>;  // Return empty fragment instead of null
+  if (!items.length) return <></>;
 
   return (
     <nav className={cn('table-of-contents', className)}>
       {mobile && (
         <button
           onClick={toggleVisibility}
-          className="flex items-center justify-between w-full min-h-touch p-4 text-left bg-gray-50 border border-gray-200 rounded-lg mb-2 hover:bg-gray-100 active:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+          className="flex items-center justify-between w-full min-h-touch p-4 text-left bg-surface-50 border border-surface-200 rounded-lg mb-2 hover:bg-surface-100 active:bg-surface-200 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1"
           aria-expanded={isVisible}
         >
-          <span className="font-medium text-gray-900">Table of Contents</span>
+          <span className="font-medium text-surface-900">Table of Contents</span>
           <svg
             className={cn(
-              'w-5 h-5 text-gray-500 transition-transform',
+              'w-5 h-5 text-surface-400 transition-transform',
               isVisible && 'rotate-180'
             )}
             fill="none"
@@ -97,35 +92,35 @@ export function TableOfContents({ items, className, mobile = false }: TableOfCon
           </svg>
         </button>
       )}
-      
+
       <div className={cn(
         'toc-content',
         mobile && !isVisible && 'hidden',
-        mobile && isVisible && 'bg-white border border-gray-200 rounded-lg p-4 shadow-sm'
+        mobile && isVisible && 'bg-white border border-surface-200 rounded-lg p-4 shadow-card'
       )}>
         {!mobile && (
-          <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
+          <h3 className="text-xs font-semibold text-surface-500 uppercase tracking-wider mb-3">
             Contents
           </h3>
         )}
-        
+
         <div className={cn(
           mobile && isVisible && 'max-h-[60vh] overflow-y-auto pr-2',
-          'scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent'
+          'scrollbar-thin scrollbar-thumb-surface-300 scrollbar-track-transparent'
         )}>
-          <TOCList 
-            items={items} 
-            activeId={activeId} 
+          <TOCList
+            items={items}
+            activeId={activeId}
             onItemClick={handleClick}
             level={0}
           />
         </div>
-        
+
         {mobile && isVisible && (
-          <div className="mt-3 pt-3 border-t border-gray-200 text-center">
+          <div className="mt-3 pt-3 border-t border-surface-200 text-center">
             <button
               onClick={toggleVisibility}
-              className="text-sm text-blue-600 hover:text-blue-800 focus:outline-none focus:underline"
+              className="text-sm text-primary-600 hover:text-primary-700 focus:outline-none focus:underline"
             >
               Close
             </button>
@@ -146,32 +141,32 @@ interface TOCListProps {
 function TOCList({ items, activeId, onItemClick, level }: TOCListProps) {
   return (
     <ul className={cn(
-      'space-y-1',
-      level > 0 && 'ml-4 mt-1'
+      'space-y-0.5',
+      level > 0 && 'ml-4 mt-0.5'
     )}>
       {items.map((item) => (
         <li key={item.id}>
           <button
             onClick={() => onItemClick(item.id)}
             className={cn(
-              'block w-full text-left py-2 px-3 rounded text-sm transition-colors hover:bg-gray-100 active:bg-gray-200',
-              'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
-              'min-h-[36px]', // Smaller than standard touch target but still accessible
-              activeId === item.id 
-                ? 'text-blue-600 bg-blue-50 font-medium border-l-2 border-blue-600 pl-3' 
-                : 'text-gray-600 hover:text-gray-900',
+              'block w-full text-left py-1.5 px-3 rounded text-sm transition-colors hover:bg-surface-100 active:bg-surface-200',
+              'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1',
+              'min-h-[36px]',
+              activeId === item.id
+                ? 'text-primary-700 bg-primary-50 font-medium border-l-2 border-primary-500 pl-3'
+                : 'text-surface-600 hover:text-surface-900',
               level === 0 && 'font-medium',
               level === 1 && 'text-xs',
-              level >= 2 && 'text-xs text-gray-500'
+              level >= 2 && 'text-xs text-surface-400'
             )}
           >
             {item.title}
           </button>
-          
+
           {item.children && item.children.length > 0 && (
-            <TOCList 
-              items={item.children} 
-              activeId={activeId} 
+            <TOCList
+              items={item.children}
+              activeId={activeId}
               onItemClick={onItemClick}
               level={level + 1}
             />
@@ -182,7 +177,6 @@ function TOCList({ items, activeId, onItemClick, level }: TOCListProps) {
   );
 }
 
-// Helper function to get all heading IDs from nested structure
 function getAllHeadingIds(item: TOCItem): string[] {
   const ids = [item.id];
   if (item.children) {

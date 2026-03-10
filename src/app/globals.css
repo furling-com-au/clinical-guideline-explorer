@@ -2,6 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    --background: #fafaf8;
+    --foreground: #1a1a17;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :focus-visible {
+    outline: 2px solid #14b886;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .category-emergency {
+    --cat-color: #f59e0b;
+    --cat-bg: #fffbeb;
+    --cat-border: #fcd34d;
+    --cat-text: #92400e;
+  }
+
+  .category-pediatrics {
+    --cat-color: #8b5cf6;
+    --cat-bg: #f5f3ff;
+    --cat-border: #c4b5fd;
+    --cat-text: #5b21b6;
+  }
+
+  .category-general {
+    --cat-color: #14b886;
+    --cat-bg: #f0fdf9;
+    --cat-border: #5ceac0;
+    --cat-text: #116349;
+  }
+
+  .category-specialty {
+    --cat-color: #0ea5e9;
+    --cat-bg: #f0f9ff;
+    --cat-border: #7dd3fc;
+    --cat-text: #0c4a6e;
+  }
+}
+
+@layer utilities {
+  .stagger-1 { animation-delay: 0.05s; animation-fill-mode: both; }
+  .stagger-2 { animation-delay: 0.1s; animation-fill-mode: both; }
+  .stagger-3 { animation-delay: 0.15s; animation-fill-mode: both; }
+  .stagger-4 { animation-delay: 0.2s; animation-fill-mode: both; }
+  .stagger-5 { animation-delay: 0.25s; animation-fill-mode: both; }
+  .stagger-6 { animation-delay: 0.3s; animation-fill-mode: both; }
+}
+
 /* Mermaid diagram styling */
 .mermaid {
   display: block;
@@ -14,4 +69,8 @@
   height: auto;
 }
 
-/* Add any additional global styles below */
+/* Top accent bar */
+.accent-bar {
+  height: 3px;
+  background: linear-gradient(90deg, #2dd4a0, #14b886, #0d9668);
+}

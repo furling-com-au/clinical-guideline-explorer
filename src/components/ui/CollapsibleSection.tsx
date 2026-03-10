@@ -27,31 +27,31 @@ export function CollapsibleSection({
 
   return (
     <div className={cn(
-      'border border-gray-200 rounded-lg overflow-hidden shadow-sm',
+      'border border-surface-200 rounded-lg overflow-hidden shadow-card',
       className
     )}>
       <button
         onClick={toggleExpanded}
         className={cn(
           "w-full px-4 py-4 min-h-touch",
-          "bg-gray-50 hover:bg-gray-100 active:bg-gray-200",
+          "bg-surface-50 hover:bg-surface-100 active:bg-surface-200",
           "transition-colors duration-200",
           "flex items-center justify-between text-left",
-          "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+          "focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1"
         )}
         aria-expanded={isExpanded}
         aria-controls={contentId}
       >
-        <span className="font-[500] text-gray-900 text-sm sm:text-base">{title}</span>
+        <span className="font-medium text-surface-900 text-sm sm:text-base">{title}</span>
         <div className="ml-2 flex-shrink-0">
           {isExpanded ? (
-            <ChevronDownIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
+            <ChevronDownIcon className="h-5 w-5 text-surface-400" aria-hidden="true" />
           ) : (
-            <ChevronRightIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
+            <ChevronRightIcon className="h-5 w-5 text-surface-400" aria-hidden="true" />
           )}
         </div>
       </button>
-      
+
       <div
         id={contentId}
         className={cn(

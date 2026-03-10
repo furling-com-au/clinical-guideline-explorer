@@ -8,7 +8,6 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Table } from '@/components/ui/Table';
 
-// MDX components that can be used in guidelines
 const mdxComponents = {
   Calculator,
   Checklist,
@@ -18,46 +17,45 @@ const mdxComponents = {
   MermaidDiagramInline,
   SimpleMermaidTest,
   Table,
-  // Add custom styling for standard markdown elements
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h1: ({ children, ...props }: any) => (
-    <h1 className="text-[1.875rem] font-[700] text-gray-900 mb-6 border-b border-gray-200 pb-4" {...props}>
+    <h1 className="text-[1.875rem] font-bold text-surface-900 mb-6 border-b border-surface-200 pb-4 tracking-heading" {...props}>
       {children}
     </h1>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h2: ({ children, ...props }: any) => (
-    <h2 className="text-[1.5rem] font-[600] text-gray-900 mb-4 mt-8" {...props}>
+    <h2 className="text-[1.5rem] font-semibold text-surface-900 mb-4 mt-8 pl-3 border-l-4 border-primary-400 tracking-heading" {...props}>
       {children}
     </h2>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h3: ({ children, ...props }: any) => (
-    <h3 className="text-[1.25rem] font-[600] text-gray-900 mb-3 mt-6" {...props}>
+    <h3 className="text-[1.25rem] font-semibold text-surface-900 mb-3 mt-6" {...props}>
       {children}
     </h3>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   h4: ({ children, ...props }: any) => (
-    <h4 className="text-[1.125rem] font-[600] text-gray-900 mb-2 mt-4" {...props}>
+    <h4 className="text-[1.125rem] font-semibold text-surface-800 mb-2 mt-4" {...props}>
       {children}
     </h4>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   p: ({ children, ...props }: any) => (
-    <p className="text-gray-700 mb-4 leading-relaxed" {...props}>
+    <p className="text-surface-700 mb-4 leading-relaxed" {...props}>
       {children}
     </p>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ul: ({ children, ...props }: any) => (
-    <ul className="list-disc list-inside mb-4 space-y-2 text-gray-700" {...props}>
+    <ul className="list-disc list-inside mb-4 space-y-2 text-surface-700" {...props}>
       {children}
     </ul>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ol: ({ children, ...props }: any) => (
-    <ol className="list-decimal list-inside mb-4 space-y-2 text-gray-700" {...props}>
+    <ol className="list-decimal list-inside mb-4 space-y-2 text-surface-700" {...props}>
       {children}
     </ol>
   ),
@@ -69,51 +67,51 @@ const mdxComponents = {
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   blockquote: ({ children, ...props }: any) => (
-    <blockquote className="border-l-4 border-blue-500 pl-4 py-2 mb-4 bg-blue-50 text-gray-700 italic" {...props}>
+    <blockquote className="border-l-4 border-primary-400 pl-4 py-2 mb-4 bg-primary-50/40 text-surface-700 italic rounded-r-md" {...props}>
       {children}
     </blockquote>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   code: ({ children, ...props }: any) => (
-    <code className="bg-gray-100 px-2 py-1 rounded text-sm font-mono text-gray-800" {...props}>
+    <code className="bg-surface-100 px-2 py-1 rounded text-sm font-mono text-surface-800" {...props}>
       {children}
     </code>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   pre: ({ children, ...props }: any) => (
-    <pre className="bg-gray-100 p-4 rounded-lg mb-4 overflow-x-auto" {...props}>
+    <pre className="bg-surface-100 p-4 rounded-lg mb-4 overflow-x-auto" {...props}>
       {children}
     </pre>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   table: ({ children, ...props }: any) => (
-    <div className="overflow-x-auto mb-4">
-      <table className="min-w-full divide-y divide-gray-200" {...props}>
+    <div className="overflow-x-auto mb-4 rounded-lg border border-surface-200">
+      <table className="min-w-full divide-y divide-surface-200" {...props}>
         {children}
       </table>
     </div>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   th: ({ children, ...props }: any) => (
-    <th className="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" {...props}>
+    <th className="px-6 py-3 bg-primary-50 text-left text-xs font-medium text-primary-800 uppercase tracking-wider" {...props}>
       {children}
     </th>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   td: ({ children, ...props }: any) => (
-    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" {...props}>
+    <td className="px-6 py-4 whitespace-nowrap text-sm text-surface-800" {...props}>
       {children}
     </td>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   strong: ({ children, ...props }: any) => (
-    <strong className="font-[600] text-gray-900" {...props}>
+    <strong className="font-semibold text-surface-900" {...props}>
       {children}
     </strong>
   ),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   em: ({ children, ...props }: any) => (
-    <em className="italic text-gray-700" {...props}>
+    <em className="italic text-surface-700" {...props}>
       {children}
     </em>
   ),
@@ -125,14 +123,13 @@ interface GuidelinePageProps {
   }>;
 }
 
-// Wrap MDX content with error boundary
 function GuidelineContent({ content }: { content: string }) {
   return (
     <ErrorBoundary
       fallback={
-        <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
-          <h3 className="text-lg font-medium text-red-800 mb-2">Error Rendering Guideline</h3>
-          <p className="text-red-700">
+        <div className="p-6 bg-rose-50 border border-rose-200 rounded-lg">
+          <h3 className="text-lg font-medium text-rose-800 mb-2">Error Rendering Guideline</h3>
+          <p className="text-rose-700">
             There was an error rendering this guideline content. Please try refreshing the page or contact support if the issue persists.
           </p>
         </div>
@@ -149,7 +146,6 @@ function GuidelineContent({ content }: { content: string }) {
   );
 }
 
-// Loading state component
 function GuidelineLoading() {
   return (
     <div className="animate-pulse space-y-6">
@@ -180,7 +176,6 @@ export default async function GuidelinePage({ params }: GuidelinePageProps) {
   }
 }
 
-// Generate static params for all guidelines
 export async function generateStaticParams() {
   try {
     const guidelines = await getAllGuidelines();
@@ -193,7 +188,6 @@ export async function generateStaticParams() {
   }
 }
 
-// Generate metadata for each guideline page
 export async function generateMetadata({ params }: GuidelinePageProps) {
   const { slug } = await params;
 

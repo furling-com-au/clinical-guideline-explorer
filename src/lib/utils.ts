@@ -217,6 +217,59 @@ export function getWindowScrollPosition(): { x: number; y: number } {
 }
 
 /**
+ * Get category-specific color classes for a guideline category
+ */
+export function getCategoryColor(category: string): {
+  bg: string;
+  border: string;
+  text: string;
+  dot: string;
+  badge: string;
+  hoverBg: string;
+} {
+  const lower = category.toLowerCase();
+  if (lower === 'emergency') {
+    return {
+      bg: 'bg-amber-50',
+      border: 'border-amber-300',
+      text: 'text-amber-800',
+      dot: 'bg-amber-500',
+      badge: 'bg-amber-100 text-amber-800',
+      hoverBg: 'hover:bg-amber-50/60',
+    };
+  }
+  if (lower === 'pediatrics') {
+    return {
+      bg: 'bg-violet-50',
+      border: 'border-violet-300',
+      text: 'text-violet-800',
+      dot: 'bg-violet-500',
+      badge: 'bg-violet-100 text-violet-800',
+      hoverBg: 'hover:bg-violet-50/60',
+    };
+  }
+  if (lower === 'specialty') {
+    return {
+      bg: 'bg-sky-50',
+      border: 'border-sky-300',
+      text: 'text-sky-800',
+      dot: 'bg-sky-500',
+      badge: 'bg-sky-100 text-sky-800',
+      hoverBg: 'hover:bg-sky-50/60',
+    };
+  }
+  // General / default
+  return {
+    bg: 'bg-primary-50',
+    border: 'border-primary-300',
+    text: 'text-primary-800',
+    dot: 'bg-primary-500',
+    badge: 'bg-primary-100 text-primary-800',
+    hoverBg: 'hover:bg-primary-50/60',
+  };
+}
+
+/**
  * Update scrollToElement to use the non-deprecated method
  */
 export function scrollToElementFixed(elementId: string, offset: number = 80): void {
